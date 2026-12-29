@@ -287,7 +287,7 @@
 </div>
 
                 <div>
-                    <h5 class="fw-bold mb-1 fs-6 text-dark">Loan Register</h5>
+                    <h5 class="fw-bold mb-1 fs-6 text-dark">Loan Registerss</h5>
                     <p class="text-muted mb-0 small">Every loan (members, students, staff): issue, recovery, guarantors and balance.</p>
                 </div>
             </div>
