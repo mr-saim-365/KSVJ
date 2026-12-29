@@ -1,0 +1,968 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Site.master.cs" Inherits="SiteMaster" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AHDenim</title>
+    <link rel="icon" type="image/jpeg" href="~/Images/Jamaat-Logo.jpeg" runat="server" />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" runat="server" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/datatables.net-bs5/1.13.8/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" runat="server" />
+    <link rel="stylesheet" href="~/lib/sweetalert2/sweetalert2.min.css" runat="server" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.3/themes/base/jquery-ui.min.css" />
+    <link href="~/Css/adminLTE.css" rel="stylesheet" runat="server" />
+    <link href="~/Css/pagination.css" rel="stylesheet" runat="server" />
+    <link href="~/Styles/site.css" rel="stylesheet" runat="server" />
+    <link href="~/Css/datepicker.css" rel="stylesheet" runat="server" />
+    <link href="~/Css/mega-menu.css" rel="stylesheet" runat="server" />
+    <link href="~/Css/stack-tables.css" rel="stylesheet" runat="server" />
+
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+
+
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+
+    <style>
+
+.num-input,
+.num-int {
+    text-align: right;
+}
+
+    /* A menu is open: no tooltips on any sidebar link */
+    .sidebar.collapsed .sidebar-nav:has(> .nav-item.open) .nav-link-main::after {
+        display: none !important;
+    }
+    </style>
+
+
+</head>
+
+<body>
+    <form runat="server" autocomplete="off">
+
+        <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePartialRendering="true" />
+
+        <!-- ===================== SIDEBAR ===================== -->
+        <aside class="sidebar" id="sidebar" data-user="<%= System.Web.HttpUtility.HtmlAttributeEncode(Convert.ToString(Session["UserId"])) %>">
+            <%-- collapsed state is applied before the menu is first drawn, so it does not open and then close on each page load --%>
+            <script>try { if (window.innerWidth > 991 && localStorage.getItem('sidebarCollapsed') !== '0') document.getElementById('sidebar').classList.add('collapsed'); } catch (e) { }</script>
+
+            <div class="sidebar-brand">
+                <div class="logo-mark">
+                    <img src="<%= ResolveUrl("~/Images/Jamaat-Logo.jpeg") %>" alt="KSVJ" />
+                </div>
+            </div>
+
+            <div class="sidebar-search">
+                <div class="sidebar-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" class="form-control" placeholder="Search menu..." id="sidebarSearchInput" />
+                </div>
+                <div id="sidebarSearchNone" style="display:none; color:rgba(255,255,255,.6); font-size:12px; padding:8px 4px 0;">No menu item matches.</div>
+            </div>
+
+            <nav class="sidebar-nav" id="sidebarNav">
+
+                <!-- Dashboard -->
+                <div class="nav-item" runat="server" id="libutton1">
+                    <asp:HyperLink ID="hlHome" runat="server" NavigateUrl="~/Admin/Dashboard.aspx" data-label="Dashboard" CssClass="nav-link-main">
+                        <i class="fa-solid fa-gauge nav-ic"></i>
+                        <span class="nav-text">Dashboard</span>
+                    </asp:HyperLink>
+                </div>
+
+                <%-- Recent pages (js/sidebar-quick.js) are inserted here --%>
+                <div class="nav-section-label"><span>Configuration</span></div>
+
+                <!-- ===== SETUP ===== -->
+                <div class="nav-item" data-group="setup" runat="server" id="li1">
+                    <a class="nav-link-main" data-label="Setup" href="#">
+                        <i class="fa-solid fa-gear nav-ic"></i>
+                        <span class="nav-text">Setup</span>
+                        <i class="fa-solid fa-chevron-right chev"></i>
+                    </a>
+                    <ul class="submenu">
+
+                        <li class="submenu-group-title">Member</li>
+
+                        <li id="liMemberCategory" runat="server">
+                            <asp:HyperLink ID="hrMemberCategory" runat="server" NavigateUrl="~/Admin/MemberCategoryManage.aspx" Text="Member Category" />
+                        </li>
+
+                        <li id="limemberfamilylist" runat="server">
+                            <asp:HyperLink ID="hrmemberfamilylist" runat="server" NavigateUrl="~/Admin/MemberFamilyManage.aspx" Text="Member Family Manage" /></li>
+
+                        <li id="limemberMonthlyFeeSlab" runat="server">
+                            <asp:HyperLink ID="hrmemberMonthlyFeeSlab" runat="server" NavigateUrl="~/Admin/MemberMonthlyFeeSlab.aspx" Text="Member Monthly Fee Slab" /></li>
+
+                        <li id="limemberMonthDetail" runat="server">
+                            <asp:HyperLink ID="hrmemberMonthDetail" runat="server" NavigateUrl="~/Admin/MemberMonthDetail.aspx" Text="Month Update" /></li>
+
+                        <li id="limemberSupportAccountSetup" runat="server">
+                            <asp:HyperLink ID="hrmemberSupportAccountSetup" runat="server" NavigateUrl="~/Admin/SupportAccountSetup.aspx" Text="Payment Type Accounts" /></li>
+
+                        <li id="liCommittee" runat="server">
+                            <asp:HyperLink ID="hrCommittee" runat="server" NavigateUrl="~/Admin/CommitteeList.aspx" Text="Committee" /></li>
+
+                        <li class="submenu-group-title">Location</li>
+
+                        <li id="liSetupCountry" runat="server">
+                            <asp:HyperLink ID="hrSetupCountry" runat="server" NavigateUrl="~/Admin/CountryList.aspx" Text="Country" /></li>
+
+                        <li id="liCityList" runat="server">
+                            <asp:HyperLink ID="hrCityList" runat="server" NavigateUrl="~/Admin/CityList.aspx" Text="City" /></li>
+
+                    </ul>
+                </div>
+
+                <div id="sbQuick"></div>
+
+                <div class="nav-section-label"><span>System</span></div>
+
+                <!-- ===== ADMIN ===== -->
+                <div class="nav-item" data-group="admin">
+                    <a class="nav-link-main" data-label="Admin" href="#">
+                        <i class="fa-solid fa-user-shield nav-ic"></i>
+                        <span class="nav-text">Admin</span>
+                        <i class="fa-solid fa-chevron-right chev"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li class="nav-item-sub" id="li2" runat="server" data-subgroup="user">
+                            <a class="submenu-link-main" href="#">
+                                <span>User</span>
+                                <i class="fa-solid fa-chevron-right chev-sub"></i>
+                            </a>
+                            <ul class="submenu-level2">
+                                <li id="li3" runat="server">
+                                    <asp:HyperLink ID="HyperLink1" runat="server" NavigateUrl="~/Admin/UserList.aspx?type=staff" Text="Staff" />
+                                </li>
+                                <li id="li4" runat="server">
+                                    <asp:HyperLink ID="HyperLink2" runat="server" NavigateUrl="~/Admin/UserList.aspx?type=member" Text="Members" />
+                                </li>
+                            </ul>
+                        </li>
+
+                        <li class="submenu-group-title">Security</li>
+
+                        <li id="li5" runat="server">
+                            <asp:HyperLink ID="hrUserRoleList" runat="server" NavigateUrl="~/Admin/UserRoleList.aspx" Text="User Role Management"></asp:HyperLink>
+                        </li>
+
+                        <li id="li6" runat="server">
+                            <asp:HyperLink ID="hrActivityLog" runat="server" NavigateUrl="~/Admin/ActivityLog.aspx" Text="Activity Log"></asp:HyperLink>
+                        </li>
+
+                        <li class="submenu-group-title">System</li>
+                        <li id="liOnlineUsers" runat="server" visible="false"><a href="<%= ResolveUrl("~/Admin/OnlineUsers.aspx") %>">Who's Online</a></li>
+                        <li id="liEmailSettings" runat="server" visible="false"><a href="<%= ResolveUrl("~/Admin/EmailSettings.aspx") %>">Email Settings</a></li>
+                        <li id="liPerformance" runat="server" visible="false"><a href="<%= ResolveUrl("~/Admin/PerformanceMonitor.aspx") %>">Performance Monitor</a></li>
+                        <li id="liRecycleBin" runat="server" visible="false"><a href="<%= ResolveUrl("~/Admin/RecycleBin.aspx") %>">Recycle Bin</a></li>
+
+                        <li id="liDbMaintenance" runat="server">
+                            <asp:HyperLink ID="hrDbMaintenance" runat="server" NavigateUrl="~/Admin/DbMaintenance.aspx" Text="Database Maintenance"></asp:HyperLink>
+                        </li>
+                        <li class="submenu-group-title">Company</li>
+                        <li id="liCompanyList" runat="server">
+                            <asp:HyperLink ID="hrCompanyList" runat="server" NavigateUrl="~/Admin/CompanyList.aspx" Text="Company" /></li>
+
+                        <li id="liCompanyBranches" runat="server">
+                            <asp:HyperLink ID="hrCompanyBranches" runat="server" NavigateUrl="~/Admin/CompanyBranchesList.aspx" Text="Branches" /></li>
+
+                        <li id="liCompanyDepartments" runat="server">
+                            <asp:HyperLink ID="hrCompanyDepartments" runat="server" NavigateUrl="~/Admin/CompanyDepartmentsList.aspx" Text="Departments" /></li>
+
+                        <li class="submenu-group-title">Communication</li>
+
+                        <li id="limemberEmailHistory" runat="server">
+                            <asp:HyperLink ID="hrmemberEmailHistory" runat="server" NavigateUrl="~/Admin/EmailHistory.aspx" Text="Email History" /></li>
+
+                        <li id="limemberWhatsAppHistory" runat="server">
+                            <asp:HyperLink ID="hrmemberWhatsAppHistory" runat="server" NavigateUrl="~/Admin/WhatsAppHistory.aspx" Text="WhatsApp History" /></li>
+
+                        <li id="linewsLetter" runat="server">
+                            <asp:HyperLink ID="hrnewsLetter" runat="server" NavigateUrl="~/Admin/NewsLetter.aspx" Text="NewsLetter" /></li>
+
+                    </ul>
+                </div>
+
+
+                <div class="nav-section-label"><span>Members</span></div>
+
+                <div class="nav-item" data-group="member" runat="server" id="limembers">
+
+                    <a class="nav-link-main" data-label="Member" href="#">
+                        <i class="fa-solid fa-users nav-ic"></i>
+                        <span class="nav-text">Member</span>
+                        <i class="fa-solid fa-chevron-right chev"></i>
+                    </a>
+
+                    <ul class="submenu">
+
+                        <li class="submenu-group-title">Records</li>
+
+                        <li id="limemberlist" runat="server">
+                            <asp:HyperLink ID="hrmemberlist" runat="server" NavigateUrl="~/Admin/MemberList.aspx" Text="Member List" /></li>
+
+                        <li id="limemberupdateinformation" runat="server">
+                            <asp:HyperLink ID="hrmemberupdateinformation" runat="server" NavigateUrl="~/Admin/MemberUpdateInformation.aspx" Text="Member Update Information" /></li>
+
+                        <%-- Needs the "Member ID Card" role-access entry: SQL/server_changes.sql step 4 --%>
+                        <li id="limemberidcard" runat="server">
+                            <asp:HyperLink ID="hrmemberidcard" runat="server" NavigateUrl="~/Admin/MemberIdCard.aspx" Text="ID Card" /></li>
+
+                        <li class="submenu-group-title">Finance</li>
+
+                        <li id="limemberDonationHistory" runat="server">
+                            <asp:HyperLink ID="hrmemberDonationHistory" runat="server" NavigateUrl="~/Admin/MemberDonationHistory.aspx" Text="Member Donation History" /></li>
+
+                        <li id="limemberFinancialStatistics" runat="server">
+                            <asp:HyperLink ID="hrmemberFinancialStatistics" runat="server" NavigateUrl="~/Admin/FinancialStatistics.aspx" Text="Financial Statistics" /></li>
+
+                        <li class="submenu-group-title">Activities</li>
+
+                        <%-- Needs the "Events" role-access entry: SQL/event_attendance.sql --%>
+                        <li id="lievents" runat="server">
+                            <asp:HyperLink ID="hrevents" runat="server" NavigateUrl="~/Admin/Events.aspx" Text="Events &amp; Attendance" /></li>
+
+                    </ul>
+
+                </div>
+
+                <!-- ===== LOANS ===== -->
+                <div class="nav-item" data-group="loans" runat="server" id="liloans">
+                    <a class="nav-link-main" data-label="Loans" href="#">
+                        <i class="fa-solid fa-hand-holding-dollar nav-ic"></i>
+                        <span class="nav-text">Loans</span>
+                        <i class="fa-solid fa-chevron-right chev"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li class="submenu-group-title">Loans</li>
+                        <%-- Needs the "Loan Register" role-access entry: SQL/loan_register.sql --%>
+                        <li id="liLoanRegister" runat="server">
+                            <asp:HyperLink ID="hrLoanRegister" runat="server" NavigateUrl="~/Admin/LoanRegister.aspx" Text="Loan Register" /></li>
+                        <%-- role-access entry: SQL/outside_borrower.sql --%>
+                        <li id="liOutsideLoan" runat="server">
+                            <asp:HyperLink ID="hrOutsideLoan" runat="server" NavigateUrl="~/Admin/OutsideLoan.aspx" Text="Outside Borrower Loan" /></li>
+
+                        <li class="submenu-group-title">Reports</li>
+                        <%-- Needs the "Loan Reports" role-access entry: SQL/loan_register.sql --%>
+                        <li id="liLoanReports" runat="server">
+                            <asp:HyperLink ID="hrLoanReports" runat="server" NavigateUrl="~/Admin/LoanReports.aspx" Text="Loan Reports" /></li>
+                    </ul>
+                </div>
+                <!-- ===== ELECTIONS ===== -->
+                <div class="nav-item" data-group="elections" runat="server" id="lielections">
+                    <a class="nav-link-main" data-label="Elections" href="#">
+                        <i class="fa-solid fa-check-to-slot nav-ic"></i>
+                        <span class="nav-text">Elections</span>
+                        <i class="fa-solid fa-chevron-right chev"></i>
+                    </a>
+                    <ul class="submenu">
+                        <li class="submenu-group-title">Setup</li>
+
+                        <li id="liElectionYear" runat="server">
+                            <asp:HyperLink ID="hrElectionYear" runat="server" NavigateUrl="~/Admin/ElectionYear.aspx" Text="Election Year" /></li>
+
+                        <li id="liElectionPositionList" runat="server">
+                            <asp:HyperLink ID="hrElectionPositionList" runat="server" NavigateUrl="~/Admin/ElectionPositionList.aspx" Text="Position List" /></li>
+
+                        <li id="limemberElectionContributor" runat="server">
+                            <asp:HyperLink ID="hrmemberElectionContributor" runat="server" NavigateUrl="~/Admin/MemberElectionContributorList.aspx" Text="Contributor List" /></li>
+
+                        <li id="limemberElectionPosition" runat="server">
+                            <asp:HyperLink ID="hrmemberElectionPosition" runat="server" NavigateUrl="~/Admin/MemberElectionPositionManage.aspx" Text="Member Election Position" /></li>
+
+                        <li id="liElectionVoterSetup" runat="server">
+                            <asp:HyperLink ID="hrElectionVoterSetup" runat="server" NavigateUrl="~/Admin/ElectionVoterSetup.aspx" Text="Election Voter Setup" /></li>
+
+                        <li class="submenu-group-title">Voting &amp; Result</li>
+                        <li id="liElectionVoting" runat="server">
+                            <asp:HyperLink ID="hrElectionVoting" runat="server" NavigateUrl="~/Admin/ElectionVoting.aspx" Text="Election Voting" /></li>
+
+                        <li id="liElectionResult" runat="server">
+                            <asp:HyperLink ID="hrElectionResult" runat="server" NavigateUrl="~/Admin/ElectionResult.aspx" Text="Election Result" /></li>
+                    </ul>
+                </div>
+                <div class="nav-section-label"><span>Accounts</span></div>
+
+                <div class="nav-item" data-group="accounts" runat="server" id="liaccounts">
+
+                    <a class="nav-link-main" data-label="Accounts" href="#">
+                        <i class="fa-solid fa-wallet nav-ic"></i>
+                        <span class="nav-text">Accounts</span>
+                        <i class="fa-solid fa-chevron-right chev"></i>
+                    </a>
+
+                    <ul class="submenu">
+
+                        <li class="submenu-group-title">Accounts Setup</li>
+
+                        <li id="liFiscalYear" runat="server">
+                            <asp:HyperLink ID="hrFiscalYear" runat="server" NavigateUrl="~/Admin/FiscalYear.aspx" Text="Fiscal Year &amp; Opening Balance" /></li>
+
+                        <li id="liWorkingFiscalYear" runat="server">
+                            <asp:HyperLink ID="hrWorkingFiscalYear" runat="server" NavigateUrl="~/Admin/WorkingFiscalYear.aspx" Text="Working Fiscal Year" /></li>
+
+                        <li id="liChartOfAccount" runat="server">
+                            <asp:HyperLink ID="hrChartOfAccount" runat="server" NavigateUrl="~/Admin/ChartOfAccount.aspx" Text="Chart of Account" /></li>
+
+                        <li class="submenu-group-title">Vouchers</li>
+
+                        <li id="liVouchersList" runat="server">
+                            <asp:HyperLink ID="hrVouchersList" runat="server" NavigateUrl="~/Admin/VouchersList.aspx" Text="Vouchers List" /></li>
+
+                        <li id="liVoucherDoublePost" runat="server">
+                            <asp:HyperLink ID="hrVoucherDoublePost" runat="server" NavigateUrl="~/Admin/VoucherDoublePostCheck.aspx" Text="Double Posted Vouchers" /></li>
+
+                        <li class="submenu-group-title">Control Reports</li>
+
+                        <li id="liLedgerHealth" runat="server">
+                            <asp:HyperLink ID="hrLedgerHealth" runat="server" NavigateUrl="~/Admin/LedgerHealth.aspx" Text="Ledger Health Check" /></li>
+
+                        <li id="liYearReconciliation" runat="server">
+                            <asp:HyperLink ID="hrYearReconciliation" runat="server" NavigateUrl="~/Admin/YearReconciliation.aspx" Text="Year-End Reconciliation" /></li>
+
+                        <li id="liFSHealth" runat="server">
+                            <asp:HyperLink ID="hrFSHealth" runat="server" NavigateUrl="~/Admin/FSHealth.aspx" Text="Financial Statement Health" /></li>
+
+                        <li class="submenu-group-title">Analysis</li>
+
+                        <li id="liAskData" runat="server">
+                            <asp:HyperLink ID="hrAskData" runat="server" NavigateUrl="~/Admin/AskData.aspx" Text="Ask Your Data" /></li>
+
+                    </ul>
+
+                </div>
+
+
+                <%-- Needs the role-access entries of SQL/reports_ksvj.sql --%>
+                <div class="nav-section-label"><span>Reports</span></div>
+
+                <div class="nav-item" data-group="reports" runat="server" id="lireports">
+
+                    <a class="nav-link-main" data-label="Reports" href="#">
+                        <i class="fa-solid fa-chart-column nav-ic"></i>
+                        <span class="nav-text">Reports</span>
+                        <i class="fa-solid fa-chevron-right chev"></i>
+                    </a>
+
+                    <ul class="submenu">
+
+                        <li class="submenu-group-title">Member</li>
+
+                        <li id="liMemberListDetail" runat="server">
+                            <asp:HyperLink ID="hrMemberListDetail" runat="server" NavigateUrl="~/Admin/MemberListDetail.aspx" Text="Members List Detail" /></li>
+
+                        <li id="liMemberDuesDetail" runat="server">
+                            <asp:HyperLink ID="hrMemberDuesDetail" runat="server" NavigateUrl="~/Admin/MemberDuesDetail.aspx" Text="Members Dues Detail" /></li>
+
+                        <li id="liMemberChildDetail" runat="server">
+                            <asp:HyperLink ID="hrMemberChildDetail" runat="server" NavigateUrl="~/Admin/MemberChildDetail.aspx" Text="Members Child Detail" /></li>
+
+                        <li id="liMemberEducationSupportDetail" runat="server">
+                            <asp:HyperLink ID="hrMemberEducationSupportDetail" runat="server" NavigateUrl="~/Admin/MemberEducationSupportDetail.aspx" Text="Member Education Support Detail" /></li>
+
+                        <li id="liMemberGraveYardDetail" runat="server">
+                            <asp:HyperLink ID="hrMemberGraveYardDetail" runat="server" NavigateUrl="~/Admin/MemberGraveYardDetail.aspx" Text="Member GraveYard Detail" /></li>
+
+                        <li class="submenu-group-title">Member Accounts</li>
+
+                        <li id="liMembersLedger" runat="server">
+                            <asp:HyperLink ID="hrMembersLedger" runat="server" NavigateUrl="~/Admin/MembersLedger.aspx" Text="Members Ledger" /></li>
+
+                        <li id="liDonationPivot" runat="server">
+                            <asp:HyperLink ID="hrDonationPivot" runat="server" NavigateUrl="~/Admin/DonationPivot.aspx" Text="Donation Pivot" /></li>
+
+                        <li class="submenu-group-title">Ledgers</li>
+
+                        <li id="liAccountsLedger" runat="server">
+                            <asp:HyperLink ID="hrAccountsLedger" runat="server" NavigateUrl="~/Admin/AccountsLedger.aspx" Text="Accounts Ledger" /></li>
+
+                        <li id="liGroupLedger" runat="server">
+                            <asp:HyperLink ID="hrGroupLedger" runat="server" NavigateUrl="~/Admin/GroupLedger.aspx" Text="Group Ledger" /></li>
+
+                        <li id="liAccountSummary" runat="server">
+                            <asp:HyperLink ID="hrAccountSummary" runat="server" NavigateUrl="~/Admin/AccountSummary.aspx" Text="Account Summary" /></li>
+
+                        <li id="liDailyVouchersNature" runat="server">
+                            <asp:HyperLink ID="hrDailyVouchersNature" runat="server" NavigateUrl="~/Admin/DailyVouchersNature.aspx" Text="Daily Vouchers - Nature Wise" /></li>
+
+                    </ul>
+
+                </div>
+
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" class="collapse-btn" id="collapseBtn">
+                    <i class="fa-solid fa-angles-left"></i>
+                    <span>Collapse Menu</span>
+                </button>
+            </div>
+
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- ===================== TOPBAR ===================== -->
+        <header class="topbar">
+            <button type="button" class="mobile-toggle" id="mobileToggle">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="topbar-actions">
+
+                <div class="user-menu">
+                    <div class="user-trigger" id="userTrigger">
+                        <asp:Image
+                            ID="imgUserTrigger"
+                            runat="server"
+                            CssClass="user-avatar"
+                            AlternateText="User" />
+
+                        <div class="meta">
+                            <div id="UserName" runat="server" class="name"></div>
+                            <div id="UserRole" runat="server" class="role"></div>
+                        </div>
+                        <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #9aa1b3"></i>
+                    </div>
+
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="ud-head">
+                            <asp:Image
+                                ID="imgUserDropdown"
+                                runat="server"
+                                CssClass="user-avatar"
+                                AlternateText="User" />
+
+                            <div>
+                                <div id="UserDropName" runat="server" class="name"></div>
+                                <div id="UserEmail" runat="server" class="email"></div>
+                            </div>
+                        </div>
+                        <div class="ud-grid">
+                            <div>
+                                <div class="lbl">Company</div>
+                                <div class="val" id="UserCompany" runat="server"></div>
+                            </div>
+                            <div>
+                                <div class="lbl">Role</div>
+                                <div class="val" id="UseRole" runat="server"></div>
+                            </div>
+                            <div>
+                                <div class="lbl">Branch</div>
+                                <div class="val" id="UserBranch" runat="server"></div>
+                            </div>
+                            <div>
+                                <div class="lbl">Status</div>
+                                <div class="val text-success">Active</div>
+                            </div>
+                        </div>
+
+
+                        <div class="ud-actions" runat="server" id="udActions">
+                            <%--               <button type="button" class="btn btn-outline-secondary">
+                                <i class="fa-regular fa-id-card me-1"></i>Edit Profile
+                            </button>--%>
+                            <a id="lnkMyEmail" runat="server" href="~/Admin/MyEmail.aspx" class="btn btn-outline-secondary"><i class="fa-solid fa-envelope me-1"></i>My Email</a>
+                            <asp:LinkButton ID="lnkLogout" runat="server" CssClass="btn btn-outline-danger" OnClick="lnkLogout_Click">
+        <i class="fa-solid fa-arrow-right-from-bracket me-1"></i>Logout
+                            </asp:LinkButton>
+                            <%--                            <asp:HyperLink ID="hlChangePassword" runat="server" NavigateUrl="~/Admin/UserChangePassword.aspx" CssClass="btn btn-outline-secondary">
+        <i class="fa-solid fa-key me-1"></i>Change Password
+                            </asp:HyperLink>--%>
+
+                            <asp:LinkButton ID="lnkChangePassword" runat="server" OnClick="lnkChangePass_Click" CssClass="btn btn-outline-secondary">
+        <i class="fa-solid fa-key me-1"></i>Change Password
+                            </asp:LinkButton>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+        <!-- ===================== MAIN CONTENT ===================== -->
+        <div class="ah-page">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </div>
+
+        <%--        <div>
+            <aside class="right-side strech">
+
+                <asp:ContentPlaceHolder ID="cphBody" runat="server">
+                </asp:ContentPlaceHolder>
+
+            </aside>
+        </div>--%>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+        <script src="<%= ResolveUrl("~/lib/sweetalert2/sweetalert2.min.js") %>"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.3/jquery-ui.min.js"></script>
+        <script src="<%= ResolveUrl("~/lib/bootstrap/bootstrap.bundle.min.js") %>"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables.net/1.13.8/jquery.dataTables.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/datatables.net-bs5/1.13.8/dataTables.bootstrap5.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.jquery.min.js"></script>
+        <script src="<%= ResolveUrl("~/js/input-formatters.js") %>"></script>
+        <script src="<%= ResolveUrl("~/js/ColumnPicker.js") %>"></script>
+        <script src="<%= ResolveUrl("~/js/no-autocomplete.js") %>"></script>
+        <script src="<%= ResolveUrl("~/js/report-print.js") %>"></script>
+        <script src="<%= ResolveUrl("~/js/freeze-tables.js") %>"></script>
+
+
+
+        <script>
+
+
+            function ShowConfirm(btn, title, message, icon, confirmText, confirmColor) {
+
+                Swal.fire({
+                    title: title,
+                    text: message,
+                    icon: icon,
+                    showCancelButton: true,
+                    confirmButtonText: confirmText,
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: confirmColor,
+                    reverseButtons: true
+                }).then(function (result) {
+
+                    if (result.isConfirmed) {
+
+                        // Prevent infinite loop
+                        btn.onclick = null;
+
+                        // Trigger the original ASP.NET click
+                        btn.click();
+                    }
+
+                });
+
+                return false;
+            }
+        </script>
+
+        <script type="text/javascript">
+
+            document.addEventListener('input', function (e) {
+
+                if (!e.target.classList.contains('live-search')) {
+                    return;
+                }
+
+                if (typeof jQuery === 'undefined') {
+                    return;
+                }
+
+                var tableElement = document.querySelector('.dt-grid');
+
+                if (!tableElement) {
+                    return;
+                }
+
+                if (!jQuery.fn.DataTable.isDataTable(tableElement)) {
+                    return;
+                }
+
+                var table = jQuery(tableElement).DataTable();
+
+                table
+                    .search(e.target.value)
+                    .draw();
+
+            });
+
+        </script>
+
+        <script type="text/javascript">
+            $(function () {
+                $(".calendar").datepicker({
+                    showWeek: true,
+                    firstDay: 1,
+                    changeMonth: true,
+                    changeYear: true,
+                    dateFormat: "dd-mm-yy",
+                    showOtherMonths: true,
+                    selectOtherMonths: true,
+                    changeMonth: true,
+                    changeYear: true,
+                    yearRange: "1900:c+30"
+                });
+
+                var prmcalendar = Sys.WebForms.PageRequestManager.getInstance();
+
+                prmcalendar.add_endRequest(function () {
+                    $(".calendar").datepicker({
+                        showWeek: true,
+                        firstDay: 1,
+                        changeMonth: true,
+                        changeYear: true,
+                        dateFormat: "dd-mm-yy",
+                        showOtherMonths: true,
+                        selectOtherMonths: true,
+                        changeMonth: true,
+                        changeYear: true,
+                        yearRange: "1900:c+30"
+                    });
+                });
+
+            });
+
+
+        </script>
+
+
+
+        <script>
+            function initDataTables() {
+                if ($.fn.dataTable) {
+                    $.fn.dataTable.ext.errMode = 'none';
+                }
+
+                $('.dt-grid').each(function () {
+                    var $table = $(this);
+                    if ($.fn.DataTable.isDataTable($table)) {
+                        $table.DataTable().destroy();
+                    }
+
+                    var noSortAttr = $table.attr('data-no-sort');
+                    var columnDefs = [];
+                    if (noSortAttr) {
+                        var noSortTargets = noSortAttr.split(',').map(function (n) { return parseInt(n.trim(), 10); });
+                        columnDefs.push({ orderable: false, targets: noSortTargets });
+                    }
+
+                    $table.DataTable({
+                        paging: true,
+                        stateSave: $table.is('[data-state-save]'),   // opt-in: remembers page and search when coming back to the list
+                        stateDuration: -1,                            // for this browser tab (session storage)
+                        searching: true,   // the app already has its own server-side search box
+                        ordering: false,
+                        pageLength: 25,
+                        lengthChange: false,
+                        info: true,
+                        columnDefs: columnDefs,
+                        dom: "t<'d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2'<'d-flex justify-content-center'p><'small text-muted'i>>",
+                        language: {
+                            emptyTable: "No records found.",
+                            paginate: {
+                                previous: "<i class=\"fa-solid fa-chevron-left\"></i>",
+                                next: "<i class=\"fa-solid fa-chevron-right\"></i>"
+                            }
+                        }
+                    });
+
+                    // a restored search: show it in the live-search box again
+                    if ($table.is('[data-state-save]')) {
+                        var restored = $table.DataTable().search();
+                        if (restored) { $('.live-search').val(restored); }
+                    }
+                });
+            }
+
+            $(function () {
+                initDataTables();
+
+                var prm = Sys.WebForms.PageRequestManager.getInstance();
+                prm.add_endRequest(function () {
+                    $(".chzn-select").chosen();
+                    $(".chzn-select-deselect").chosen({ allow_single_deselect: true });
+                    initDataTables();
+                });
+            });
+        </script>
+
+        <script>
+
+            function initChosen($scope) {
+                var isMobile = window.innerWidth < 768;
+
+                $scope.find('.chzn-select').each(function () {
+                    var $el = $(this);
+                    var w = isMobile ? '100%' : ($el.data('chosen-width') || '100%');
+                    if ($el.data('chosen')) $el.chosen('destroy');
+                    $el.chosen({ width: w });
+                });
+                $scope.find('.chzn-select-deselect').each(function () {
+                    var $el = $(this);
+                    var w = isMobile ? '100%' : ($el.data('chosen-width') || '100%');
+                    if ($el.data('chosen')) $el.chosen('destroy');
+                    $el.chosen({ width: w, allow_single_deselect: true });
+                });
+            }
+
+
+            $(function () {
+                initChosen($(document));
+
+                var prm = Sys.WebForms.PageRequestManager.getInstance();
+                prm.add_endRequest(function () {
+                    initChosen($(document));
+                });
+            });
+
+            $(document).on('shown.bs.modal', '.modal', function () {
+                initChosen($(this));
+            });
+
+            (function () {
+                var sidebar = document.getElementById('sidebar');
+                var overlay = document.getElementById('sidebarOverlay');
+                var userTrig = document.getElementById('userTrigger');
+                var userDrop = document.getElementById('userDropdown');
+
+                // ── Restore collapsed state BEFORE paint ─────────────────────
+                // icons only unless the user expanded it; on small screens the menu is a slide-in drawer and stays full
+                if (window.innerWidth > 991 && localStorage.getItem('sidebarCollapsed') !== '0')
+                    sidebar.classList.add('collapsed');
+
+                // Every group starts CLOSED on each page; the user opens the one needed (nothing is restored or opened automatically)
+                localStorage.removeItem('sidebarOpenGroup');
+
+                // ── Active link highlight ─────────────────────────────────────
+                // NEW
+                var currentPage = window.location.pathname.split('/').pop().toLowerCase();
+                var currentQuery = window.location.search.toLowerCase(); // e.g. "?type=staff"
+                document.querySelectorAll('.sidebar-nav a[href]').forEach(function (a) {
+                    var hrefFull = a.getAttribute('href');
+                    var href = hrefFull.split('?')[0].split('/').pop().toLowerCase();
+                    var hrefQuery = hrefFull.indexOf('?') > -1 ? '?' + hrefFull.split('?')[1].toLowerCase() : '';
+                    if (href && href !== '#' && href === currentPage && hrefQuery === currentQuery) {
+                        a.classList.add('active');
+                    }
+                });
+
+                // ── Accordion toggle ──────────────────────────────────────────
+                document.querySelectorAll('.sidebar-nav > .nav-item').forEach(function (item) {
+                    var link = item.querySelector(':scope > .nav-link-main');
+                    var sub = item.querySelector(':scope > .submenu');
+                    if (!sub || !link) return;
+
+                    link.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        var isOpen = item.classList.contains('open');
+                        document.querySelectorAll('.sidebar-nav > .nav-item.open').forEach(function (o) {
+                            if (o !== item) o.classList.remove('open');
+                        });
+                        item.classList.toggle('open', !isOpen);
+                        var group = item.getAttribute('data-group');
+                        if (!isOpen && group)
+                            localStorage.setItem('sidebarOpenGroup', group);
+                        else
+                            localStorage.removeItem('sidebarOpenGroup');
+                    });
+                });
+
+                // ── Tooltip position for collapsed mode ────────────────────
+
+                document.querySelectorAll('.sidebar-nav > .nav-item').forEach(function (item) {
+                    item.addEventListener('mouseenter', function () {
+                        if (sidebar.classList.contains('collapsed')) {
+                            var rect = item.getBoundingClientRect();
+                            // Set tooltip top via CSS custom property
+                            var link = item.querySelector(':scope > .nav-link-main');
+                            if (link) link.style.setProperty('--tt-top', (rect.top + (-20)) + 'px');
+                        }
+                    });
+
+                    item.addEventListener('mouseleave', function () {
+                        if (sidebar.classList.contains('collapsed')) {
+                            item.querySelectorAll('li.nav-item-sub.open').forEach(function (o) {
+                                o.classList.remove('open');
+                            });
+                        }
+                    });
+                });
+
+                // ── Collapse button ───────────────────────────────────────────
+                document.getElementById('collapseBtn').addEventListener('click', function () {
+                    var willCollapse = !sidebar.classList.contains('collapsed');
+                    sidebar.classList.toggle('collapsed');
+                    localStorage.setItem('sidebarCollapsed', willCollapse ? '1' : '0');
+
+                    // KEY FIX: when collapsing, close all open accordion groups.
+                    // They are meaningless in collapsed mode and cause the visual
+                    // glitch when expanding the sidebar again.
+                    if (willCollapse) {
+                        document.querySelectorAll('.sidebar-nav > .nav-item.open').forEach(function (o) {
+                            o.classList.remove('open');
+
+                        });
+
+                        document.querySelectorAll('.sidebar-nav li.nav-item-sub.open').forEach(function (o) {
+                            o.classList.remove('open');
+                        });
+
+                        localStorage.removeItem('sidebarOpenGroup');
+                    }
+                });
+
+                // ── Nested "User" submenu toggle (Admin > User > Staff/Members) ──────
+                document.querySelectorAll('.submenu-link-main').forEach(function (link) {
+                    link.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        var subItem = link.closest('li.nav-item-sub');
+                        if (subItem) subItem.classList.toggle('open');
+                    });
+                });
+
+                // ── Mobile toggle ─────────────────────────────────────────────
+                document.getElementById('mobileToggle').addEventListener('click', function () {
+                    sidebar.classList.add('mobile-open');
+                    overlay.classList.add('show');
+                });
+                overlay.addEventListener('click', function () {
+                    sidebar.classList.remove('mobile-open');
+                    overlay.classList.remove('show');
+                });
+
+                // ── User dropdown ─────────────────────────────────────────────
+                userTrig.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    userDrop.classList.toggle('show');
+                });
+                document.addEventListener('click', function () {
+                    userDrop.classList.remove('show');
+                });
+
+            })();
+        </script>
+
+        <%-- after the menu script above: Recent pages, then the mega menu over all groups --%>
+        <script src="<%= ResolveUrl("~/js/sidebar-quick.js") %>"></script>
+        <script src="<%= ResolveUrl("~/js/mega-menu.js") %>"></script>
+        <script src="<%= ResolveUrl("~/js/stack-tables.js") %>?v=1"></script>
+
+<script>
+(function () {
+    function isNum(el) {
+        return el && el.classList &&
+            (el.classList.contains('num-input') || el.classList.contains('num-int'));
+    }
+    function isDecimalField(el) { return el.classList.contains('num-input'); }
+    function useCommas(el) { return el.getAttribute('data-comma') !== 'false'; }
+    function decimals(el) {
+        var d = parseInt(el.getAttribute('data-decimals') || '2', 10);
+        return isNaN(d) ? 2 : d;
+    }
+    function addCommas(intPart) {
+        return intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function sanitize(el) {
+        var raw = el.value;
+
+        if (!isDecimalField(el)) {
+            var digits = raw.replace(/\D/g, '');                
+            if (digits !== raw) el.value = digits;
+            return;
+        }
+
+        // how many real characters (no commas) are before the caret
+        var caret = el.selectionStart || 0;
+        var sig = raw.slice(0, caret).replace(/[^0-9.\-]/g, '').length;
+
+        var neg = raw.trim().charAt(0) === '-';              
+        var v = raw.replace(/[^0-9.]/g, '');
+        var dot = v.indexOf('.');
+        var intPart = dot === -1 ? v : v.slice(0, dot);
+        var decPart = dot === -1 ? null : v.slice(dot + 1).replace(/\./g, '').slice(0, decimals(el));
+
+        var out = (neg ? '-' : '') +
+                  (useCommas(el) ? addCommas(intPart) : intPart) +
+                  (decPart !== null ? '.' + decPart : '');
+
+        if (out === raw) return;
+        el.value = out;
+
+        // put the caret back where the user was typing
+        var pos = 0, count = 0;
+        while (pos < out.length && count < sig) {
+            if (out.charAt(pos) !== ',') count++;
+            pos++;
+        }
+        try { el.setSelectionRange(pos, pos); } catch (ex) { }
+    }
+
+    // Auto-convert to decimal with commas: 1500 -> 1,500.00
+    function formatDecimal(el) {
+        if (!isDecimalField(el)) return;
+        var v = el.value.replace(/,/g, '').trim();
+
+        if (v === '' || v === '-' || v === '.' || v === '-.') {
+            el.value = '';
+            return;
+        }
+
+        var n = parseFloat(v);
+        if (isNaN(n)) return;
+
+        var fixed = n.toFixed(decimals(el));
+        if (!useCommas(el)) { el.value = fixed; return; }
+
+        var neg = fixed.charAt(0) === '-';
+        if (neg) fixed = fixed.slice(1);
+        var parts = fixed.split('.');
+        el.value = (neg ? '-' : '') + addCommas(parts[0]) + (parts.length > 1 ? '.' + parts[1] : '');
+    }
+
+    document.addEventListener('focusin', function (e) {
+        if (!isNum(e.target)) return;
+        e.target.setAttribute('inputmode', isDecimalField(e.target) ? 'decimal' : 'numeric');
+        e.target.setAttribute('autocomplete', 'off');
+    });
+
+    document.addEventListener('keydown', function (e) {
+        var el = e.target;
+        if (!isNum(el)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key.length > 1) return;
+
+        var isDigit = e.key >= '0' && e.key <= '9';
+        var isDot = e.key === '.' && isDecimalField(el);
+        var isMinus = false;
+
+        if (e.key === '-' && isDecimalField(el)) {
+            var start = el.selectionStart || 0;
+            var end = el.selectionEnd || 0;
+            var hasMinus = el.value.indexOf('-') !== -1;
+            isMinus = start === 0 && (!hasMinus || end > 0);
+        }
+
+        if (!isDigit && !isDot && !isMinus) e.preventDefault();
+    });
+
+    document.addEventListener('input', function (e) {
+        if (isNum(e.target)) sanitize(e.target);
+    });
+
+    document.addEventListener('focusout', function (e) {
+        if (isNum(e.target)) formatDecimal(e.target);
+    });
+
+    function formatAll() {
+        var list = document.querySelectorAll('.num-input');
+        for (var i = 0; i < list.length; i++) formatDecimal(list[i]);
+    }
+    document.addEventListener('DOMContentLoaded', formatAll);
+
+    if (window.Sys && Sys.WebForms && Sys.WebForms.PageRequestManager) {
+        Sys.WebForms.PageRequestManager.getInstance().add_endRequest(formatAll);
+    }
+})();
+</script>
+
+    </form>
+</body>
+</html>

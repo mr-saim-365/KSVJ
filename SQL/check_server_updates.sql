@@ -1,0 +1,12 @@
+/* Read-only check: were all KSVJ updates applied? Run on the website database. Every row must say ok (counts must be above 0). */
+SELECT 'tb_event' Item, CASE WHEN OBJECT_ID('dbo.tb_event') IS NULL THEN 'MISSING' ELSE 'ok' END State
+UNION ALL SELECT 'tb_event_attendance', CASE WHEN OBJECT_ID('dbo.tb_event_attendance') IS NULL THEN 'MISSING' ELSE 'ok' END
+UNION ALL SELECT 'tb_user_passkey', CASE WHEN OBJECT_ID('dbo.tb_user_passkey') IS NULL THEN 'MISSING' ELSE 'ok' END
+UNION ALL SELECT 'EmergencyContactNo (member)', CASE WHEN COL_LENGTH('dbo.tb_member_mst','EmergencyContactNo') IS NULL THEN 'MISSING' ELSE 'ok' END
+UNION ALL SELECT 'EmergencyContactNo (temp)', CASE WHEN COL_LENGTH('dbo.tb_member_mst_temp','EmergencyContactNo') IS NULL THEN 'MISSING' ELSE 'ok' END
+UNION ALL SELECT 'sp_tb_member_fee_gen_auto', CASE WHEN OBJECT_ID('dbo.sp_tb_member_fee_gen_auto') IS NULL THEN 'MISSING' ELSE 'ok' END
+UNION ALL SELECT 'NewsLetter Description max', CASE WHEN EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME='tb_NewsLetter' AND COLUMN_NAME='Description' AND CHARACTER_MAXIMUM_LENGTH=-1) THEN 'ok' ELSE 'MISSING' END
+UNION ALL SELECT 'menu MemberIdCard role rows (same as MemberList)', CAST((SELECT COUNT(*) FROM dbo.User_RoleAccessMaster m JOIN dbo.User_RoleAccessDetail d ON d.RoleAccessMasterId=m.RoleAccessMasterId WHERE m.ForMenu='MemberIdCard.aspx') AS varchar(10)) + ' / ' + CAST((SELECT COUNT(*) FROM dbo.User_RoleAccessMaster m JOIN dbo.User_RoleAccessDetail d ON d.RoleAccessMasterId=m.RoleAccessMasterId WHERE m.ForMenu='MemberList.aspx') AS varchar(10))
+UNION ALL SELECT 'menu Events role rows (same as MemberList)', CAST((SELECT COUNT(*) FROM dbo.User_RoleAccessMaster m JOIN dbo.User_RoleAccessDetail d ON d.RoleAccessMasterId=m.RoleAccessMasterId WHERE m.ForMenu='Events.aspx') AS varchar(10)) + ' / ' + CAST((SELECT COUNT(*) FROM dbo.User_RoleAccessMaster m JOIN dbo.User_RoleAccessDetail d ON d.RoleAccessMasterId=m.RoleAccessMasterId WHERE m.ForMenu='MemberList.aspx') AS varchar(10))
+UNION ALL SELECT 'member accounts still on role 55 (must be 0)', CAST((SELECT COUNT(*) FROM dbo.User_mst WHERE RoleId=55 AND CompanyId=1 AND CNICNo IS NOT NULL) AS varchar(10))
+UNION ALL SELECT 'accounts of company 1 (0 before the transfer)', CAST((SELECT COUNT(*) FROM dbo.Account_Master1 WHERE CompanyID=1) AS varchar(10));

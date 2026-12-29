@@ -1,0 +1,7 @@
+ .NET Framework project and item templates 
+Install-Package iTextSharp
+Install-Package ZXing.Net
+Install-Package Newtonsoft.Json
+Install-Package AjaxControlToolkit
+Microsoft.CodeDom.Providers.DotNetCompilerPlatform
+Microsoft.AspNet.FriendlyUrls

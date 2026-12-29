@@ -1,0 +1,37 @@
+# ── Build output (regenerated on every build — never commit) ──
+[Bb]in/
+[Oo]bj/
+
+# ── Visual Studio per-user / cache files ──
+.vs/
+*.suo
+*.user
+*.userprefs
+*_i.c
+*_p.c
+*.ncb
+*.sdf
+*.opensdf
+*.cache
+
+# ── NuGet packages ──
+# Restored from packages.config via "nuget restore". Do NOT commit
+# packages that are available on a public feed.
+# NOTE: This project also vendors custom/local packages that are NOT
+# on the public feed (ClosedXML_Excel, ExcelNPOI, Microsoft.SqlServer.Server).
+# Those folders are intentionally KEPT and force-included below.
+packages/*
+!packages/ClosedXML_Excel.1.0.0/
+!packages/ExcelNPOI.1.0.0/
+!packages/Microsoft.SqlServer.Server.1.0.0/
+
+# Private configuration files
+secret.config
+machineKey.config
+
+# ── Misc ──
+*.log
+*.tmp
+*.bak
+Thumbs.db
+.DS_Store

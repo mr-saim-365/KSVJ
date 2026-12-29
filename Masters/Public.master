@@ -1,0 +1,102 @@
+<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Public.master.cs" Inherits="PublicMaster" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Denim Crafts</title>
+
+    <link href="~/lib/bootstrap/bootstrap.min.css" rel="stylesheet" runat="server" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+
+    <style>
+        /* ---- Public site theme (self-contained) ---- */
+        :root {
+            --pub-navy:   #14264a;
+            --pub-accent: #c8923b;   /* warm denim-gold accent */
+            --pub-bg:     #fbfaf7;
+            --pub-text:   #222;
+            --pub-muted:  #6b7585;
+            --pub-border: #e3e0d8;
+        }
+        body { background: var(--pub-bg); color: var(--pub-text);
+               font-family: "Segoe UI", Tahoma, sans-serif; margin: 0; }
+
+        .pub-header { background: var(--pub-navy); color: #fff; padding: 0 28px;
+            height: 64px; display: flex; align-items: center; }
+        .pub-brand { font-size: 22px; font-weight: 700; letter-spacing: .5px;
+            color: #fff; text-decoration: none; margin-right: 36px; }
+        .pub-brand span { color: var(--pub-accent); }
+        .pub-nav { display: flex; gap: 6px; flex: 1; }
+        .pub-nav a { color: #d8e0ee; text-decoration: none; padding: 8px 16px;
+            border-radius: 5px; font-weight: 500; }
+        .pub-nav a:hover { background: #1f3a6e; color: #fff; }
+
+        .pub-hero { background: linear-gradient(135deg, #14264a, #1f3a6e);
+            color: #fff; text-align: center; padding: 54px 20px; }
+        .pub-hero h1 { font-size: 34px; margin: 0 0 10px; }
+        .pub-hero p { color: #c9d4e6; font-size: 16px; margin: 0; }
+
+        .pub-wrap { max-width: 920px; margin: 34px auto; padding: 0 20px; }
+
+        .pub-card { background: #fff; border: 1px solid var(--pub-border);
+            border-radius: 10px; box-shadow: 0 2px 10px rgba(20,38,74,.06);
+            padding: 28px 30px; margin-bottom: 26px; }
+        .pub-card h2 { color: var(--pub-navy); margin-top: 0; font-size: 22px; }
+
+        .pub-row { display: flex; gap: 20px; flex-wrap: wrap; }
+        .pub-field { display: flex; flex-direction: column; flex: 1; min-width: 240px;
+            margin-bottom: 16px; }
+        .pub-field label { font-weight: 600; margin-bottom: 5px; color: var(--pub-navy); }
+        .pub-field input, .pub-field select, .pub-field textarea {
+            border: 1px solid var(--pub-border); border-radius: 6px;
+            padding: 9px 12px; font-size: 15px; }
+        .pub-field input:focus, .pub-field select:focus, .pub-field textarea:focus {
+            outline: none; border-color: var(--pub-accent); }
+        .text-danger { color: #c43c3c; font-size: 13px; }
+
+        .btn-book { background: var(--pub-accent); border: none; color: #fff;
+            padding: 12px 30px; font-size: 16px; font-weight: 600;
+            border-radius: 7px; cursor: pointer; }
+        .btn-book:hover { background: #b07f2c; }
+
+        .pub-msg { padding: 12px 16px; border-radius: 7px; margin-bottom: 18px;
+            font-weight: 500; }
+        .pub-msg.success { background: #e3f6ec; color: #1f9d57; border: 1px solid #b6e6c9; }
+        .pub-msg.error   { background: #fbe6e6; color: #c43c3c; border: 1px solid #f0bcbc; }
+
+        .pub-footer { text-align: center; color: var(--pub-muted);
+            padding: 26px; font-size: 13px; border-top: 1px solid var(--pub-border);
+            margin-top: 40px; }
+    </style>
+
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+<body>
+    <form id="form1" runat="server" autocomplete="off">
+
+        <div class="pub-header">
+            <a class="pub-brand" href="<%= ResolveUrl("~/Site/Default.aspx") %>">
+                Denim<span>Crafts</span></a>
+            <nav class="pub-nav">
+                <a href="<%= ResolveUrl("~/Site/Default.aspx") %>"><i class="fa fa-house"></i> Home</a>
+                <a href="<%= ResolveUrl("~/Site/Booking.aspx") %>"><i class="fa fa-clipboard-list"></i> Book an Order</a>
+            </nav>
+        </div>
+
+        <asp:ContentPlaceHolder ID="HeroContent" runat="server" />
+
+        <div class="pub-wrap">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </div>
+
+        <div class="pub-footer">
+            &copy; <%= DateTime.Now.Year %> Denim Crafts &mdash; All rights reserved.
+        </div>
+
+    </form>
+    <script src="<%= ResolveUrl("~/lib/bootstrap/bootstrap.bundle.min.js") %>"></script>
+    <script src="<%= ResolveUrl("~/js/no-autocomplete.js") %>"></script>
+</body>
+</html>

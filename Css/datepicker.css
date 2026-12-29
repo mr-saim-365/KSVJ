@@ -1,0 +1,195 @@
+﻿.ui-datepicker {
+    font-family: Arial, sans-serif;
+    background: #fff;
+    border: 2px solid #ccc !important;
+    border-radius: 6px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 4px 2px;
+    width: 250px !important;
+}
+
+    /* ── Header: keep position:relative so absolute children (arrows) work ── */
+    .ui-datepicker .ui-datepicker-header {
+        position: relative !important;
+        display: block !important;
+        padding: 8px 36px !important; /* side padding = room for the arrow buttons */
+        border: none !important;
+        background: #3c8dbc !important;
+        border-radius: 6px 6px 0 0 !important;
+        color: #fff !important;
+        font-weight: bold;
+        text-align: center;
+        min-height: 36px;
+        box-sizing: border-box;
+    }
+
+
+/* ── Prev / Next – absolutely positioned inside the header ── */
+.ui-datepicker .ui-datepicker-prev,
+.ui-datepicker .ui-datepicker-next {
+    position: absolute !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 26px !important;
+    height: 26px !important;
+    cursor: pointer;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.2) !important;
+    border: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: background 0.2s;
+    overflow: hidden;
+    text-indent: -9999px; /* hide any leftover text */
+}
+
+.ui-datepicker .ui-datepicker-prev {
+    left: 6px !important;
+}
+
+.ui-datepicker .ui-datepicker-next {
+    right: 6px !important;
+}
+
+    .ui-datepicker .ui-datepicker-prev:hover,
+    .ui-datepicker .ui-datepicker-next:hover {
+        background: rgba(255, 255, 255, 0.4) !important;
+    }
+
+    /* Completely hide the jQuery UI icon sprite */
+    .ui-datepicker .ui-datepicker-prev .ui-icon,
+    .ui-datepicker .ui-datepicker-next .ui-icon {
+        display: none !important;
+    }
+
+    /* Our visible arrow characters via ::before */
+    .ui-datepicker .ui-datepicker-prev::before,
+    .ui-datepicker .ui-datepicker-next::before {
+        font-size: 11px;
+        color: #fff;
+        line-height: 1;
+        display: block;
+        text-indent: 0; /* override parent text-indent so the char shows */
+    }
+
+.ui-datepicker .ui-datepicker-prev::before {
+    content: "◀";
+}
+
+.ui-datepicker .ui-datepicker-next::before {
+    content: "▶";
+}
+
+/* ── Title (month + year selects) ── */
+.ui-datepicker .ui-datepicker-title {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px;
+    margin: 0 !important;
+    line-height: 1.8;
+}
+
+    .ui-datepicker .ui-datepicker-title select {
+        width: auto !important;
+        min-width: 60px;
+        padding: 3px 22px 3px 8px;
+        font-size: 12px;
+        border-radius: 5px;
+        border: 2px solid rgba(0, 0, 0, 0.12);
+        color: #333;
+        font-weight: 500;
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        background-color: #fff;
+        background-image: url("data:image/svg+xml;utf8,<svg fill='%23555' height='20' viewBox='0 0 24 24' width='20' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/></svg>");
+        background-repeat: no-repeat;
+        background-position: right 4px center;
+        background-size: 18px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+        .ui-datepicker .ui-datepicker-title select:hover,
+        .ui-datepicker .ui-datepicker-title select:focus {
+            border-color: #007bff;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.15);
+        }
+
+/* ── Calendar table ── */
+.ui-datepicker-calendar {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.ui-datepicker th {
+    text-align: center;
+    font-size: 11px;
+    padding: 2px;
+    color: #555;
+}
+
+.ui-datepicker td {
+    text-align: center;
+    padding: 2px!important;
+}
+
+    .ui-datepicker td a,
+    .ui-datepicker td span {
+        display: block;
+        padding: 4px;
+        font-size: 10px;
+        text-align: center !important;
+        border-radius: 3px;
+        text-decoration: none;
+        color: #333;
+        border: 1px solid transparent;
+        transition: background 0.15s, border-color 0.15s;
+    }
+
+
+        .ui-datepicker td a:hover {
+            background: #f0f0f0;
+            border-color: #3c8dbc;
+        }
+
+.ui-datepicker .ui-state-active {
+    border: 2px solid #3c8dbc !important;
+    background: #eee !important;
+    color: #363636 !important;
+}
+
+
+/* Highlight (today) */
+.ui-datepicker .ui-state-highlight {
+    background: #eee;
+    border-radius: 4px;
+    border: 2px solid #3c8dbc !important;
+}
+
+/* Other-month faded days */
+.ui-datepicker .ui-datepicker-other-month .ui-state-default {
+    color: #222222 !important;
+}
+
+/* ── Responsive ── */
+@media (max-width: 340px) {
+    .ui-datepicker .ui-datepicker-header {
+        padding: 8px 32px !important;
+    }
+
+    .ui-datepicker .ui-datepicker-title {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .ui-datepicker .ui-datepicker-prev,
+    .ui-datepicker .ui-datepicker-next {
+        width: 24px !important;
+        height: 24px !important;
+    }
+}

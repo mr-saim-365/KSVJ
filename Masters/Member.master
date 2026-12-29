@@ -1,0 +1,407 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeFile="Member.master.cs" Inherits="MemberMaster" %>
+
+<!DOCTYPE html>
+
+<html>
+<head runat="server">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AHDenim</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" runat="server" />
+    <link rel="stylesheet" href="~/lib/sweetalert2/sweetalert2.min.css" runat="server" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.3/themes/base/jquery-ui.min.css" />
+    <link href="~/Css/adminLTE.css" rel="stylesheet" runat="server" />
+    <link href="~/Css/pagination.css" rel="stylesheet" runat="server" />
+    <link href="~/Styles/site.css" rel="stylesheet" runat="server" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+
+
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server" />
+</head>
+
+<body>
+    <form runat="server" autocomplete="off">
+
+        <asp:ScriptManager ID="ScriptManager1" runat="server" EnablePartialRendering="true" />
+
+        <!-- ===================== SIDEBAR ===================== -->
+        <aside class="sidebar" id="sidebar">
+
+
+            <div class="sidebar-brand">
+                <div class="logo-mark">KSVJ</div>
+            </div>
+
+            <div class="sidebar-search">
+                <div class="sidebar-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" class="form-control" placeholder="Search menu..." id="sidebarSearchInput" />
+                </div>
+            </div>
+
+            <nav class="sidebar-nav" id="sidebarNav">
+
+                <!-- Dashboard -->
+                <div class="nav-item" runat="server" id="libutton1">
+                    <asp:HyperLink ID="hlHome" runat="server" NavigateUrl="~/Member/Dashboard.aspx" data-label="Dashboard" CssClass="nav-link-main">
+                        <i class="fa-solid fa-gauge nav-ic"></i>
+                        <span class="nav-text">Dashboard</span>
+                    </asp:HyperLink>
+                </div>
+
+                <div class="nav-section-label"><span>Members</span></div>
+
+                <div class="nav-item" data-group="member" runat="server" id="limembers">
+
+                    <a class="nav-link-main" data-label="Member" href="#">
+                        <i class="fa-solid fa-users nav-ic"></i>
+                        <span class="nav-text">Member</span>
+                        <i class="fa-solid fa-chevron-right chev"></i>
+                    </a>
+
+                    <ul class="submenu">
+
+
+                        <li id="limemberlist" runat="server">
+                            <asp:HyperLink ID="hrmemberlist" runat="server" NavigateUrl="~/Member/MemberList.aspx" Text="Member List" /></li>
+
+                    </ul>
+
+                </div>
+
+                <div class="nav-section-label"><span>System</span></div>
+
+                <!-- ===== ADMIN ===== -->
+                <div class="nav-item" data-group="admin">
+                    <a class="nav-link-main" data-label="Admin" href="#">
+                        <i class="fa-solid fa-user-shield nav-ic"></i>
+                        <span class="nav-text">Admin</span>
+                        <i class="fa-solid fa-chevron-right chev"></i>
+                    </a>
+                    <ul class="submenu">
+
+                        <li id="liUser" runat="server">
+                            <asp:HyperLink ID="hrUser" runat="server" NavigateUrl="~/Admin/UserList.aspx" Text="User" /></li>
+
+                    </ul>
+                </div>
+
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" class="collapse-btn" id="collapseBtn">
+                    <i class="fa-solid fa-angles-left"></i>
+                    <span>Collapse Menu</span>
+                </button>
+            </div>
+
+        </aside>
+
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- ===================== TOPBAR ===================== -->
+        <header class="topbar">
+            <button type="button" class="mobile-toggle" id="mobileToggle">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <div class="topbar-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="Search orders, suppliers, invoices..." />
+                <kbd>Ctrl K</kbd>
+            </div>
+
+            <div class="topbar-actions">
+
+                <div class="user-menu">
+                    <div class="user-trigger" id="userTrigger">
+                        <img src="https://i.pravatar.cc/64?img=12" alt="User" />
+                        <div class="meta">
+                            <div id="UserName" runat="server" class="name"></div>
+                            <div id="UserRole" runat="server" class="role"></div>
+                        </div>
+                        <i class="fa-solid fa-chevron-down" style="font-size: 10px; color: #9aa1b3"></i>
+                    </div>
+
+                    <div class="user-dropdown" id="userDropdown">
+                        <div class="ud-head">
+                            <img src="https://i.pravatar.cc/64?img=12" alt="" />
+                            <div>
+                                <div id="UserDropName" runat="server" class="name"></div>
+                                <div id="UserEmail" runat="server" class="email"></div>
+                            </div>
+                        </div>
+                        <div class="ud-grid">
+                            <div>
+                                <div class="lbl">Company</div>
+                                <div class="val">AH Denim</div>
+                            </div>
+                            <div>
+                                <div class="lbl">Role</div>
+                                <div class="val" id="UseRole" runat="server"></div>
+                            </div>
+                            <div>
+                                <div class="lbl">Branch</div>
+                                <div class="val">Karachi HO</div>
+                            </div>
+                            <div>
+                                <div class="lbl">Status</div>
+                                <div class="val text-success">Active</div>
+                            </div>
+                        </div>
+
+
+                        <div class="ud-actions" runat="server" id="udActions">
+
+
+                            <asp:LinkButton ID="lnkLogout" runat="server" CssClass="btn btn-outline-danger" OnClick="lnkLogout_Click">
+        <i class="fa-solid fa-arrow-right-from-bracket me-1"></i>Logout
+                            </asp:LinkButton>
+
+                            <%--                         <asp:HyperLink ID="hlChangePassword" runat="server" NavigateUrl="~/Admin/UserChangePassword.aspx" CssClass="btn btn-outline-secondary">
+        <i class="fa-solid fa-key me-1"></i>Change Password
+                            </asp:HyperLink>--%>
+
+                            <asp:HyperLink ID="hlChangePassword" runat="server" NavigateUrl="~/Member/UserChangePassword.aspx" CssClass="btn btn-outline-secondary">
+     <i class="fa-solid fa-key me-1"></i>Change Password
+                            </asp:HyperLink>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </header>
+
+        <!-- ===================== MAIN CONTENT ===================== -->
+        <div class="ah-page">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </div>
+
+        <%--        <div>
+            <aside class="right-side strech">
+
+                <asp:ContentPlaceHolder ID="cphBody" runat="server">
+                </asp:ContentPlaceHolder>
+
+            </aside>
+        </div>--%>
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+        <script src="<%= ResolveUrl("~/lib/sweetalert2/sweetalert2.min.js") %>"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.13.3/jquery-ui.min.js"></script>
+        <script src="<%= ResolveUrl("~/lib/bootstrap/bootstrap.bundle.min.js") %>"></script>
+        <script src="<%= ResolveUrl("~/js/no-autocomplete.js") %>"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/chosen/1.8.7/chosen.jquery.min.js"></script>
+
+
+        <script>
+
+            function ShowConfirm(btn, title, message, icon, confirmText, confirmColor) {
+
+                Swal.fire({
+                    title: title,
+                    text: message,
+                    icon: icon,
+                    showCancelButton: true,
+                    confirmButtonText: confirmText,
+                    cancelButtonText: 'Cancel',
+                    confirmButtonColor: confirmColor,
+                    reverseButtons: true
+                }).then(function (result) {
+
+                    if (result.isConfirmed) {
+
+                        // Prevent infinite loop
+                        btn.onclick = null;
+
+                        // Trigger the original ASP.NET click
+                        btn.click();
+                    }
+
+                });
+
+                return false;
+            }
+        </script>
+
+        <script>
+            var prm = Sys.WebForms.PageRequestManager.getInstance();
+            prm.add_endRequest(function () {
+                $(".chzn-select").chosen();
+                $(".chzn-select-deselect").chosen({ allow_single_deselect: true });
+
+                var pagerNav = document.querySelector('.pagination');
+                if (pagerNav) {
+                    pagerNav.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+                }
+            });
+        </script>
+
+        <script>
+
+            $(function () {
+                $(".chzn-select").chosen();
+                $(".chzn-select-deselect").chosen({ allow_single_deselect: true });
+
+                var prm = Sys.WebForms.PageRequestManager.getInstance();
+                prm.add_endRequest(function () {
+                    $(".chzn-select").chosen();
+                    $(".chzn-select-deselect").chosen({ allow_single_deselect: true });
+                });
+            });
+
+            (function () {
+                var sidebar = document.getElementById('sidebar');
+                var overlay = document.getElementById('sidebarOverlay');
+                var userTrig = document.getElementById('userTrigger');
+                var userDrop = document.getElementById('userDropdown');
+
+                // ── Restore collapsed state BEFORE paint ─────────────────────
+                if (localStorage.getItem('sidebarCollapsed') === '1')
+                    sidebar.classList.add('collapsed');
+
+                // ── Restore open group — but ONLY when sidebar is NOT collapsed ──
+                // When collapsed the accordion state is meaningless (flyouts handle it)
+                // so we only restore it in expanded mode.
+                if (localStorage.getItem('sidebarCollapsed') !== '1') {
+                    var savedGroup = localStorage.getItem('sidebarOpenGroup');
+                    if (savedGroup) {
+                        var el = document.querySelector('.sidebar-nav > .nav-item[data-group="' + savedGroup + '"]');
+                        if (el) el.classList.add('open');
+                    }
+                }
+
+                // ── Active link highlight ─────────────────────────────────────
+                var currentPage = window.location.pathname.split('/').pop().toLowerCase();
+                document.querySelectorAll('.sidebar-nav a[href]').forEach(function (a) {
+                    var href = a.getAttribute('href').split('/').pop().toLowerCase();
+                    if (href && href !== '#' && href === currentPage) {
+                        a.classList.add('active');
+                        var parentItem = a.closest('.nav-item[data-group]');
+                        if (parentItem && localStorage.getItem('sidebarCollapsed') !== '1') {
+                            parentItem.classList.add('open');
+                            localStorage.setItem('sidebarOpenGroup', parentItem.getAttribute('data-group'));
+                        }
+                    }
+                });
+
+                // ── Accordion toggle ──────────────────────────────────────────
+                document.querySelectorAll('.sidebar-nav > .nav-item').forEach(function (item) {
+                    var link = item.querySelector(':scope > .nav-link-main');
+                    var sub = item.querySelector(':scope > .submenu');
+                    if (!sub || !link) return;
+
+                    link.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        var isOpen = item.classList.contains('open');
+                        document.querySelectorAll('.sidebar-nav > .nav-item.open').forEach(function (o) {
+                            if (o !== item) o.classList.remove('open');
+                        });
+                        item.classList.toggle('open', !isOpen);
+                        var group = item.getAttribute('data-group');
+                        if (!isOpen && group)
+                            localStorage.setItem('sidebarOpenGroup', group);
+                        else
+                            localStorage.removeItem('sidebarOpenGroup');
+                    });
+                });
+
+                // ── Flyout top position for collapsed mode ────────────────────
+
+                document.querySelectorAll('.sidebar-nav > .nav-item').forEach(function (item) {
+                    item.addEventListener('mouseenter', function () {
+                        var sub = item.querySelector(':scope > .submenu');
+                        if (sidebar.classList.contains('collapsed')) {
+                            var rect = item.getBoundingClientRect();
+                            // Set flyout top
+                            if (sub) sub.style.top = rect.top + 'px';
+                            // Set tooltip top via CSS custom property
+                            var link = item.querySelector(':scope > .nav-link-main');
+                            if (link) link.style.setProperty('--tt-top', (rect.top + (-20)) + 'px');
+                        } else {
+                            if (sub) sub.style.top = '';
+                        }
+                    });
+                });
+
+                // ── Sidebar search filter ─────────────────────────────────────
+
+                document.getElementById('sidebarSearchInput').addEventListener('input', function () {
+                    var q = this.value.trim().toLowerCase();
+
+                    // Show/hide individual items
+                    document.querySelectorAll('.submenu li:not(.submenu-group-title)').forEach(function (li) {
+                        li.style.display = (!q || li.textContent.trim().toLowerCase().includes(q)) ? '' : 'none';
+                    });
+
+                    if (q) {
+                        // Open groups with matches, close those without
+                        document.querySelectorAll('.nav-item[data-group]').forEach(function (item) {
+                            var hasMatch = Array.from(item.querySelectorAll('.submenu li:not(.submenu-group-title)'))
+                                .some(function (li) { return li.style.display !== 'none'; });
+                            item.classList.toggle('open', hasMatch);
+                        });
+                    } else {
+                        // Query cleared — close all, then restore whatever was open before searching
+                        document.querySelectorAll('.sidebar-nav > .nav-item[data-group]').forEach(function (item) {
+                            item.classList.remove('open');
+                        });
+                        var saved = localStorage.getItem('sidebarOpenGroup');
+                        if (saved) {
+                            var el = document.querySelector('.sidebar-nav > .nav-item[data-group="' + saved + '"]');
+                            if (el) el.classList.add('open');
+                        }
+                    }
+                });
+
+                // ── Collapse button ───────────────────────────────────────────
+                document.getElementById('collapseBtn').addEventListener('click', function () {
+                    var willCollapse = !sidebar.classList.contains('collapsed');
+                    sidebar.classList.toggle('collapsed');
+                    localStorage.setItem('sidebarCollapsed', willCollapse ? '1' : '0');
+
+                    // KEY FIX: when collapsing, close all open accordion groups.
+                    // They are meaningless in collapsed mode and cause the visual
+                    // glitch when expanding the sidebar again.
+                    if (willCollapse) {
+                        document.querySelectorAll('.sidebar-nav > .nav-item.open').forEach(function (o) {
+                            o.classList.remove('open');
+                        });
+                        localStorage.removeItem('sidebarOpenGroup');
+                    }
+                });
+
+                // ── Mobile toggle ─────────────────────────────────────────────
+                document.getElementById('mobileToggle').addEventListener('click', function () {
+                    sidebar.classList.add('mobile-open');
+                    overlay.classList.add('show');
+                });
+                overlay.addEventListener('click', function () {
+                    sidebar.classList.remove('mobile-open');
+                    overlay.classList.remove('show');
+                });
+
+                // ── User dropdown ─────────────────────────────────────────────
+                userTrig.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    userDrop.classList.toggle('show');
+                });
+                document.addEventListener('click', function () {
+                    userDrop.classList.remove('show');
+                });
+
+            })();
+        </script>
+
+    </form>
+</body>
+
+
+</html>
