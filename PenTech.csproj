@@ -1,4 +1,4 @@
-﻿<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="packages\Microsoft.SqlServer.Types.170.1000.7\build\net472\Microsoft.SqlServer.Types.props" Condition="Exists('packages\Microsoft.SqlServer.Types.170.1000.7\build\net472\Microsoft.SqlServer.Types.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -71,6 +71,9 @@
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="Select.HtmlToPdf">
+      <HintPath>packages\Select.HtmlToPdf.26.3.0\lib\net40\Select.HtmlToPdf.dll</HintPath>
+    </Reference>
     <Reference Include="Spire.Common, Version=1.2.129.55040, Culture=neutral, PublicKeyToken=663f351905198cb3, processorArchitecture=MSIL">
       <HintPath>packages\ClosedXML_Excel.1.0.0\lib\Spire.Common.dll</HintPath>
     </Reference>
@@ -95,6 +98,7 @@
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Web" />
+    <Reference Include="System.IO.Compression" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Web.Services" />
@@ -373,6 +377,123 @@
     <Compile Include="ViewSwitcher.ascx.designer.cs">
       <DependentUpon>ViewSwitcher.ascx</DependentUpon>
     </Compile>
+    <Compile Include="DAL\AppSession.cs" />
+    <Compile Include="DAL\BarcodeGenerator.cs" />
+    <Compile Include="DAL\BasePage.cs" />
+    <Compile Include="DAL\BootstrapGridView.cs" />
+    <Compile Include="DAL\clsAccountMaster.cs" />
+    <Compile Include="DAL\clsAccountMaster1.cs" />
+    <Compile Include="DAL\clsAdminTools.cs" />
+    <Compile Include="DAL\clsAppActivityHistory.cs" />
+    <Compile Include="DAL\clsApproveRegistration.cs" />
+    <Compile Include="DAL\clsAskAI.cs" />
+    <Compile Include="DAL\clsBasePage.cs" />
+    <Compile Include="DAL\clsChartOfAccount.cs" />
+    <Compile Include="DAL\clsCommittee.cs" />
+    <Compile Include="DAL\clsCompany.cs" />
+    <Compile Include="DAL\clsCompanyApprovalAuthorities.cs" />
+    <Compile Include="DAL\clsCompanyApprovalDepartments.cs" />
+    <Compile Include="DAL\clsCompanyBranches.cs" />
+    <Compile Include="DAL\clsCompanyDepartments.cs" />
+    <Compile Include="DAL\clsCompanyEmail.cs" />
+    <Compile Include="DAL\clsControlReports.cs" />
+    <Compile Include="DAL\clsCurrency.cs" />
+    <Compile Include="DAL\clsCustomerOrder.cs" />
+    <Compile Include="DAL\clsCustomersAndVendors.cs" />
+    <Compile Include="DAL\clsDbMaintenance.cs" />
+    <Compile Include="DAL\clsDonationInsights.cs" />
+    <Compile Include="DAL\clsDonationPivot.cs" />
+    <Compile Include="DAL\clsElection.cs" />
+    <Compile Include="DAL\clsElectionVoting.cs" />
+    <Compile Include="DAL\clsEmailAccount.cs" />
+    <Compile Include="DAL\clsEmailHelper.cs" />
+    <Compile Include="DAL\clsEmailHistory.cs" />
+    <Compile Include="DAL\clsEmailLog.cs" />
+    <Compile Include="DAL\clsEmailTemplate.cs" />
+    <Compile Include="DAL\clsEmployeeMst.cs" />
+    <Compile Include="DAL\clsExcelExport.cs" />
+    <Compile Include="DAL\clsFiscalYear.cs" />
+    <Compile Include="DAL\clsGroupLedger.cs" />
+    <Compile Include="DAL\clsInventoryItemDet.cs" />
+    <Compile Include="DAL\clsInventoryPOs.cs" />
+    <Compile Include="DAL\clsJobDoc.cs" />
+    <Compile Include="DAL\clsLnkUserType.cs" />
+    <Compile Include="DAL\clsLoanMail.cs" />
+    <Compile Include="DAL\clsLoanRegister.cs" />
+    <Compile Include="DAL\clsLoanReports.cs" />
+    <Compile Include="DAL\clsMailApi.cs" />
+    <Compile Include="DAL\clsMemberBackup.cs" />
+    <Compile Include="DAL\clsmemberCategory.cs" />
+    <Compile Include="DAL\clsmemberContribution.cs" />
+    <Compile Include="DAL\clsMemberDocument.cs" />
+    <Compile Include="DAL\clsmemberEducationDetail.cs" />
+    <Compile Include="DAL\clsMemberFeeAuto.cs" />
+    <Compile Include="DAL\clsmemberFeeDetail.cs" />
+    <Compile Include="DAL\clsMemberInsights.cs" />
+    <Compile Include="DAL\clsMemberLedgerReport.cs" />
+    <Compile Include="DAL\clsmemberLoans.cs" />
+    <Compile Include="DAL\clsMemberOnlinePayment.cs" />
+    <Compile Include="DAL\clsmemberProfessionalDetail.cs" />
+    <Compile Include="DAL\clsMemberPurge.cs" />
+    <Compile Include="DAL\clsMemberRegistrationTemp.cs" />
+    <Compile Include="DAL\clsmembers.cs" />
+    <Compile Include="DAL\clsmembersLoan.cs" />
+    <Compile Include="DAL\clsmemberSupportPayments.cs" />
+    <Compile Include="DAL\clsmemberSurveyAndContact.cs" />
+    <Compile Include="DAL\clsMemberUpdateRequest.cs" />
+    <Compile Include="DAL\clsMonthDetail.cs" />
+    <Compile Include="DAL\clsOnlinePaymentSetting.cs" />
+    <Compile Include="DAL\clsPasswordGenerator.cs" />
+    <Compile Include="DAL\clsPdfHelper.cs" />
+    <Compile Include="DAL\clsPermissions.cs" />
+    <Compile Include="DAL\clsPOApproval.cs" />
+    <Compile Include="DAL\clsPOs.cs" />
+    <Compile Include="DAL\clsPositionList.cs" />
+    <Compile Include="DAL\clsPrintGeneralStrings.cs" />
+    <Compile Include="DAL\clsRecycleBin.cs" />
+    <Compile Include="DAL\clsReports.cs" />
+    <Compile Include="DAL\clsRoleType.cs" />
+    <Compile Include="DAL\clsSendImplicitSslEmail.cs" />
+    <Compile Include="DAL\clsSupplier.cs" />
+    <Compile Include="DAL\clsSupportAccount.cs" />
+    <Compile Include="DAL\clsUserMail.cs" />
+    <Compile Include="DAL\clsVoucherDoublePost.cs" />
+    <Compile Include="DAL\clsVoucherEDetail.cs" />
+    <Compile Include="DAL\clsVoucherEMaster.cs" />
+    <Compile Include="DAL\clsVoucherEntry.cs" />
+    <Compile Include="DAL\clsWhatsApp.cs" />
+    <Compile Include="DAL\clsWhatsApp.Ksvj.cs" />
+    <Compile Include="DAL\clsWhatsAppHistory.cs" />
+    <Compile Include="DAL\cls_City.cs" />
+    <Compile Include="DAL\cls_Country.cs" />
+    <Compile Include="DAL\cls_Database.cs" />
+    <Compile Include="DAL\cls_PublicDonation.cs" />
+    <Compile Include="DAL\cls_PublicDonationOtp.cs" />
+    <Compile Include="DAL\cls_Users.cs" />
+    <Compile Include="DAL\DailyVouchersReport.cs" />
+    <Compile Include="DAL\DBHelper.cs" />
+    <Compile Include="DAL\EventAttendance.cs" />
+    <Compile Include="DAL\FiscalYearSession.cs" />
+    <Compile Include="DAL\ForcePasswordChangeModule.cs" />
+    <Compile Include="DAL\GridPager.cs" />
+    <Compile Include="DAL\KsvjReportBuilders.cs" />
+    <Compile Include="DAL\MemberEmergencyContact.cs" />
+    <Compile Include="DAL\MemberGenderRule.cs" />
+    <Compile Include="DAL\MemberIdCardHelper.cs" />
+    <Compile Include="DAL\MemberPdfData.cs" />
+    <Compile Include="DAL\MemberPdfHelper.cs" />
+    <Compile Include="DAL\MemberPdfType.cs" />
+    <Compile Include="DAL\modGeneral.cs" />
+    <Compile Include="DAL\NewsletterFiles.cs" />
+    <Compile Include="DAL\Passkey.cs" />
+    <Compile Include="DAL\PasswordHasher.cs" />
+    <Compile Include="DAL\PasswordPolicy.cs" />
+    <Compile Include="DAL\PhoneCards.cs" />
+    <Compile Include="DAL\QRCodeGenerator.cs" />
+    <Compile Include="DAL\QRHelper.cs" />
+    <Compile Include="DAL\ReportKit.cs" />
+    <Compile Include="DAL\UploadGuard.cs" />
+    <Compile Include="DAL\VoucherPrintHtml.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="bin\PenTech.dll.config" />
@@ -439,6 +560,7 @@
   <ItemGroup>
     <Folder Include="Admin\" />
     <Folder Include="App_Code\" />
+    <Folder Include="DAL\" />
     <Folder Include="App_Data\" />
     <Folder Include="Css\" />
     <Folder Include="Images\" />

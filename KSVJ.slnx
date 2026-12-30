@@ -2,24 +2,24 @@
   <Configurations>
     <BuildType Name="Debug" />
   </Configurations>
-  <Project Path="." Type="Website" DisplayName="KSVJ - NEW">
+  <Project Path="." Type="Website" DisplayName="KSVJ" Id="332cde68-067d-ca09-cf76-98b7d5a81a2e">
     <Properties Name="WebsiteProperties">
       <Property Name="Debug.AspNetCompiler.Debug" Value="&quot;True&quot;" />
       <Property Name="Debug.AspNetCompiler.FixedNames" Value="&quot;false&quot;" />
       <Property Name="Debug.AspNetCompiler.ForceOverwrite" Value="&quot;true&quot;" />
-      <Property Name="Debug.AspNetCompiler.PhysicalPath" Value="&quot;D:\KSVJ - NEW\&quot;" />
-      <Property Name="Debug.AspNetCompiler.TargetPath" Value="&quot;PrecompiledWeb\localhost_49287\&quot;" />
+      <Property Name="Debug.AspNetCompiler.PhysicalPath" Value="&quot;..\..\..\Downloads\KSVJ\&quot;" />
+      <Property Name="Debug.AspNetCompiler.TargetPath" Value="&quot;PrecompiledWeb\localhost_60308\&quot;" />
       <Property Name="Debug.AspNetCompiler.Updateable" Value="&quot;true&quot;" />
-      <Property Name="Debug.AspNetCompiler.VirtualPath" Value="&quot;/localhost_49287&quot;" />
+      <Property Name="Debug.AspNetCompiler.VirtualPath" Value="&quot;/localhost_60308&quot;" />
       <Property Name="Release.AspNetCompiler.Debug" Value="&quot;False&quot;" />
       <Property Name="Release.AspNetCompiler.FixedNames" Value="&quot;false&quot;" />
       <Property Name="Release.AspNetCompiler.ForceOverwrite" Value="&quot;true&quot;" />
-      <Property Name="Release.AspNetCompiler.PhysicalPath" Value="&quot;D:\KSVJ - NEW\&quot;" />
-      <Property Name="Release.AspNetCompiler.TargetPath" Value="&quot;PrecompiledWeb\localhost_49287\&quot;" />
+      <Property Name="Release.AspNetCompiler.PhysicalPath" Value="&quot;..\..\..\Downloads\KSVJ\&quot;" />
+      <Property Name="Release.AspNetCompiler.TargetPath" Value="&quot;PrecompiledWeb\localhost_60308\&quot;" />
       <Property Name="Release.AspNetCompiler.Updateable" Value="&quot;true&quot;" />
-      <Property Name="Release.AspNetCompiler.VirtualPath" Value="&quot;/localhost_49287&quot;" />
+      <Property Name="Release.AspNetCompiler.VirtualPath" Value="&quot;/localhost_60308&quot;" />
       <Property Name="TargetFrameworkMoniker" Value="&quot;.NETFramework,Version%3Dv4.8&quot;" />
-      <Property Name="VWDPort" Value="&quot;49287&quot;" />
+      <Property Name="VWDPort" Value="&quot;60308&quot;" />
     </Properties>
   </Project>
 </Solution>
