@@ -74,6 +74,19 @@ public class clsVoucherEntry : cls_Database
             return false;
         }
 
+        // the voucher of a loan entry is changed on the loan page only, otherwise the loan and the accounts would differ
+        var ds = new DataSet();
+        if (!Run(ref ds, "select top 1 LoanApprovalID from tb_member_loan_payment where convert(varchar(50), VoucherId) = " + Q(voucherId)) || ds.Tables.Count == 0)
+        {
+            ResultMessage = ErrMessage;
+            return false;
+        }
+        if (ds.Tables[0].Rows.Count > 0)
+        {
+            ResultMessage = "This voucher belongs to a loan entry. Change or delete the entry on Loan Register, Payment / Recovery.";
+            return false;
+        }
+
         return Answer("exec Account_Voucher_Unpost @CompanyID=" + Q(CompanyId) + ", @VoucherId=" + Q(voucherId) + ", @UserId=" + Q(UserId));
     }
 
@@ -84,6 +97,24 @@ public class clsVoucherEntry : cls_Database
         bool done = bin.Remove("voucher", voucherId);
         ResultMessage = done ? "Voucher deleted." : bin.ErrMessage;
         return done;
+    }
+
+    // Loan accounts get their vouchers from the loan page from the start date on (loan_voucher_posting.sql). Returns the title of such
+    // an account when the lines use one, "" otherwise. linesJson as in Save; date dd-MM-yyyy.
+    public string LoanAccountUsed(string date, string linesJson)
+    {
+        DateTime d;
+        if (!DateTime.TryParseExact(date, modGeneral.SHORTDATEFORMATDISPLAY, System.Globalization.CultureInfo.InvariantCulture,
+                                    System.Globalization.DateTimeStyles.None, out d))
+            return "";
+
+        var ds = new DataSet();
+        bool ok = Run(ref ds, "select top 1 a.AccountTitle from openjson(" + Q(linesJson) + ") with (account varchar(50)) l "
+            + "join Account_Master1 a on a.AccountID = l.account and convert(varchar(20), a.CompanyID) = " + Q(CompanyId)
+            + " join tb_member_loan_det n on n.LoanAccountID = a.AccountID and convert(varchar(20), n.CompanyID) = " + Q(CompanyId)
+            + " join tb_loan_posting_setting s on s.CompanyID = " + Q(CompanyId) + " and s.StartDate <= '" + d.ToString("yyyyMMdd") + "'");
+
+        return ok && ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0 ? Convert.ToString(ds.Tables[0].Rows[0][0]) : "";
     }
 
     // runs a write procedure; true when it answered OK. ResultMessage = its message, SavedVoucherId = the voucher id

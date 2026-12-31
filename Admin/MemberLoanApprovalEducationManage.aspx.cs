@@ -342,6 +342,14 @@ public partial class MemberLoanApprovalEducationManage : System.Web.UI.Page
         }
 
         toastrSuccess(isEdit ? "Loan updated successfully." : "Loan approved successfully.");
+
+        // the borrower's receivable account (Chart of Account); the loan is saved whatever happens here
+        string accountMsg;
+        if (!clsLoanAccount.Ensure(CurrentCompanyId, loanObj.LoanApprovalID, false, out accountMsg))
+            toastrError("The loan is saved, but its receivable account was not opened: " + accountMsg);
+        else if (accountMsg.Length > 0)
+            toastrSuccess(accountMsg);
+
         ClearForm();
         pnlLoanForm.Visible = false;
         BindGrid();

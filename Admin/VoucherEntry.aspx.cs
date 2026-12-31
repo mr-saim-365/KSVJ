@@ -217,6 +217,8 @@ public partial class Admin_VoucherEntry : System.Web.UI.Page
         switch (Request.QueryString["m"])
         {
             case "s": litMsg.Text = Alert("success", "Voucher saved."); break;
+            case "loan": litMsg.Text = Alert("warning", "<b>Voucher saved, but please check it.</b> It uses the account of a loan. Loan payments and recoveries entered on " +
+                "<b>Loan Register, Payment / Recovery</b> make their voucher automatically. If this amount is entered there too, it is counted twice: remove this voucher."); break;
             case "un": litMsg.Text = Alert("success", "Voucher unposted. It can be changed now."); break;
         }
     }
@@ -298,7 +300,10 @@ public partial class Admin_VoucherEntry : System.Web.UI.Page
             return;
         }
 
-        if (post)
+        // saved, but a loan account gets its vouchers from the loan page: show the voucher with a warning
+        if (svc.LoanAccountUsed(txtDate.Text.Trim(), hdnLines.Value).Length > 0)
+            Response.Redirect("VoucherEntry.aspx?id=" + HttpUtility.UrlEncode(svc.SavedVoucherId) + "&m=loan");
+        else if (post)
             Response.Redirect("VouchersList.aspx?m=p&keep=1");
         else
             Response.Redirect("VoucherEntry.aspx?id=" + HttpUtility.UrlEncode(svc.SavedVoucherId) + "&m=s");

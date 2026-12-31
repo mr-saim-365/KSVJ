@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections;
 using System.Data;
 using System.Data.SqlClient;
 using System.Globalization;
@@ -131,81 +132,54 @@ public class clsmemberLoans : cls_Database
         }
     }
 
-    public bool InsertLoanPaymentOrRecovery()
+    // The start date of the automatic vouchers, the loan's account and the voucher of every entry (sp_Loan_Payment_Info)
+    public bool LoadPostingInfo(ref DataSet ds)
     {
-        SqlDataReader rs = null;
         try
         {
-            string sSQL = "exec sp_tb_member_loan_payment_ins "
-                        + " @ChequeNo=" + modGeneral.gFixQuotes(ChequeNo)
-                        + ", @Debit=" + modGeneral.gFixQuotes(Debit)
-                        + ", @MemberID=" + modGeneral.gFixQuotes(MemberID)
-                        + ", @LoanApprovalID=" + modGeneral.gFixQuotes(LoanApprovalID)
-                        + ", @Credit=" + modGeneral.gFixQuotes(Credit)
-                        + ", @Remarks=" + (Narration == null ? "NULL" : "N'" + Narration.Replace("'", "''") + "'")
-                        + ", @Post=" + modGeneral.gFixQuotes(Locked)
-                        + ", @ChequeDate=" + DateLit(ChequeDate)
-                        + ", @TransDate=" + DateLit(TransDate);
-
-            if (!GetData(ref rs, sSQL))
-                return false;
-
-            if (rs.Read())
-                LoanPaymentID = SafeStr(rs, 0);
-
-            return true;
+            return GetDataSet(ref ds, "exec sp_Loan_Payment_Info @CompanyID=@C, @LoanApprovalID=@L",
+                new Hashtable { { "@C", CompanyID ?? "" }, { "@L", LoanApprovalID ?? "" } }) && ds.Tables.Count > 1;
         }
-        catch (Exception ex)
-        {
-            ErrMessage = ex.Message;
-            return false;
-        }
-        finally
-        {
-            rs?.Close();
-            CloseDatabase();
-        }
+        finally { CloseDatabase(); }
     }
 
-    /// <summary>
-    /// NEW - no equivalent existed in the original VB class (Edit was dead on
-    /// the page it would have served). Wraps the now-provided
-    /// sp_tb_member_loan_payment_upd.
-    /// </summary>
-    public bool UpdateLoanPaymentOrRecovery()
+    public string ResultMessage { get; set; }
+
+    // Adds (LoanPaymentID empty) or changes an entry together with its posted voucher: both or nothing (sp_Loan_Payment_Save,
+    // SQL\loan_voucher_posting.sql). ResultMessage: what was saved, or why not.
+    public bool SaveEntry(DateTime date, bool isReceipt, bool isAdjustment, decimal amount, string contraAccountId,
+                          DateTime? chequeDate, string userId, string countryId)
     {
-        SqlDataReader rs = null;
         try
         {
-            string sSQL = "exec sp_tb_member_loan_payment_upd "
-                        + " @LoanPaymentID=" + modGeneral.gFixQuotes(LoanPaymentID)
-                        + ", @LoanApprovalID=" + modGeneral.gFixQuotes(LoanApprovalID)
-                        + ", @Post=" + modGeneral.gFixQuotes(Locked)
-                        + ", @VoucherId=" + modGeneral.gFixQuotes(VoucherId)
-                        + ", @Debit=" + modGeneral.gFixQuotes(Debit)
-                        + ", @Credit=" + modGeneral.gFixQuotes(Credit)
-                        + ", @ChequeOrCash=" + modGeneral.gFixQuotes(ChequeOrCash)
-                        + ", @ChequeNo=" + modGeneral.gFixQuotes(ChequeNo)
-                        + ", @ChequeDate=" + DateLit(ChequeDate)
-                        + ", @TransDate=" + DateLit(TransDate)
-                        // an emptied note is sent as '', so it is cleared; NULL would keep the old one
-                        + ", @Remarks=" + (Narration == null ? "NULL" : "N'" + Narration.Replace("'", "''") + "'");
+            var ds = new DataSet();
+            bool ran = GetDataSet(ref ds, "exec sp_Loan_Payment_Save @CompanyID=@C, @LoanPaymentID=@P, @LoanApprovalID=@L, @TransDate=@D, @IsReceipt=@R, " +
+                "@IsAdjustment=@J, @Amount=@A, @ContraAccountID=@K, @ChequeNo=@N, @ChequeDate=@H, @Remarks=@M, @UserId=@U, @CountryId=@Y",
+                new Hashtable
+                {
+                    { "@C", CompanyID ?? "" }, { "@P", string.IsNullOrEmpty(LoanPaymentID) ? 0 : int.Parse(LoanPaymentID) }, { "@L", int.Parse(LoanApprovalID) },
+                    { "@D", date.Date }, { "@R", isReceipt }, { "@J", isAdjustment }, { "@A", amount }, { "@K", contraAccountId ?? "" },
+                    { "@N", ChequeNo ?? "" }, { "@H", chequeDate.HasValue ? (object)chequeDate.Value.Date : DBNull.Value }, { "@M", Narration ?? "" },
+                    { "@U", userId ?? "" }, { "@Y", countryId ?? "" }
+                });
 
-            if (!GetData(ref rs, sSQL))
+            // the answer is the last result set
+            DataTable answer = ran && ds.Tables.Count > 0 ? ds.Tables[ds.Tables.Count - 1] : null;
+            if (answer == null || answer.Rows.Count == 0 || !answer.Columns.Contains("Result"))
+            {
+                ResultMessage = string.IsNullOrEmpty(ErrMessage) ? "No answer from the database." : ErrMessage;
                 return false;
+            }
 
+            ResultMessage = Convert.ToString(answer.Rows[0]["Message"]);
+            if (Convert.ToString(answer.Rows[0]["Result"]) != "OK") return false;
+
+            LoanPaymentID = Convert.ToString(answer.Rows[0]["LoanPaymentID"]);
+            VoucherId = Convert.ToString(answer.Rows[0]["VoucherId"]);
             return true;
         }
-        catch (Exception ex)
-        {
-            ErrMessage = ex.Message;
-            return false;
-        }
-        finally
-        {
-            rs?.Close();
-            CloseDatabase();
-        }
+        catch (Exception ex) { ResultMessage = ex.Message; return false; }
+        finally { CloseDatabase(); }
     }
 
     /// <summary>

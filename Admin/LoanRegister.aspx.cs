@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
 using System.Linq;
@@ -15,6 +16,9 @@ public partial class Admin_LoanRegister : System.Web.UI.Page
     private string CurrentCompanyId => Session["CompanyId"]?.ToString();
     private bool IsMember => !string.IsNullOrEmpty(Session["MemberId"]?.ToString()) && Session["MemberId"].ToString() != "0";
     private static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+
+    private const string AutoAccount = "AUTO";      // ddlAccount: open / find the borrower's account when saving
+    private Dictionary<string, string[]> _accounts; // loan -> account id, title (for the list)
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -126,8 +130,52 @@ public partial class Admin_LoanRegister : System.Web.UI.Page
         litReceived.Text = rcvd.ToString("N0", Inv);
         litBalance.Text = bal.ToString("N0", Inv);
 
+        LoadAccounts();
         gvLoans.DataSource = dt;
         gvLoans.DataBind();
+    }
+
+    private void LoadAccounts()
+    {
+        _accounts = new Dictionary<string, string[]>();
+        var ds = new DataSet();
+
+        if (new clsLoanAccount().List(CurrentCompanyId, ref ds))
+            foreach (DataRow r in ds.Tables[0].Rows)
+                _accounts[S(r, "LoanApprovalID")] = new[] { S(r, "AccountID"), S(r, "AccountTitle") };
+    }
+
+    // the receivable account of the loan in the list
+    protected string AccountCell(object loanId)
+    {
+        string[] a;
+        if (_accounts == null || !_accounts.TryGetValue(Convert.ToString(loanId), out a))
+            return "<span class=\"badge text-bg-light\">Not linked</span>";
+
+        return "<span title=\"" + HttpUtility.HtmlAttributeEncode(a[1]) + "\">" + HttpUtility.HtmlEncode(a[0]) + "</span>";
+    }
+
+    // the account box of the form. raw = the loan row, null for a new loan
+    private void BindAccountBox(DataRow raw)
+    {
+        string linked = raw == null ? "" : S(raw, "LoanAccountID");
+        bool old = raw != null && (S(raw, "LoanAccountOld") == "True" || S(raw, "LoanAccountOld") == "1");
+
+        ddlAccount.Items.Clear();
+        if (old) ddlAccount.Items.Add(new ListItem("Not linked yet - choose the account", ""));
+        ddlAccount.Items.Add(new ListItem("Open automatically", AutoAccount));
+
+        var obj = new clsLoanAccount();
+        var ds = new DataSet();
+        if (obj.List(CurrentCompanyId, ref ds))
+            foreach (DataRow r in ds.Tables[1].Rows)
+                ddlAccount.Items.Add(new ListItem(S(r, "AccountID") + " - " + S(r, "AccountTitle") + (S(r, "IsActive") == "N" ? " (inactive)" : ""), S(r, "AccountID")));
+
+        litAccountHint.Text = old
+            ? "Old loan: if the borrower already has an account, choose it here. Choose \"Open automatically\" only when there is none."
+            : "Opened under the loan group of the category when you save. A borrower who already has one keeps it.";
+
+        SetIfExists(ddlAccount, linked);
     }
 
     // the small line under the borrower: membership no, member (parent of a student), staff
@@ -259,6 +307,7 @@ public partial class Admin_LoanRegister : System.Web.UI.Page
         txtG2Name.Text = txtG2Contact.Text = txtG2Amount.Text = "";
         txtCurrentStatus.Text = txtRemarks.Text = "";
         ddlBond.SelectedValue = ddlAdvChq.SelectedValue = "";
+        BindAccountBox(null);
         ApplyType();
     }
 
@@ -293,6 +342,7 @@ public partial class Admin_LoanRegister : System.Web.UI.Page
         txtBorrowerName.Text = raw == null ? "" : S(raw, "BorrowerName");
         txtBorrowerFather.Text = raw == null ? "" : S(raw, "BorrowerFatherName");
         txtBorrowerContact.Text = raw == null ? "" : S(raw, "BorrowerContact");
+        BindAccountBox(raw);
 
         SetIfExists(ddlLoanFor, S(r, "LoanFor"));
         txtRequestDate.Text = D(r, "RequestDate");
@@ -380,14 +430,57 @@ public partial class Admin_LoanRegister : System.Web.UI.Page
             Remarks = txtRemarks.Text.Trim()
         };
 
+        DataRow before = string.IsNullOrEmpty(hdnLoanId.Value) ? null : RawLoan(hdnLoanId.Value);
+
         if (!obj.Save())
         {
             Toast("error", string.IsNullOrEmpty(obj.ErrMessage) ? "Unable to save the loan." : obj.ErrMessage);
             return;
         }
 
+        SaveAccount(obj, before);
+
         Toast("success", string.IsNullOrEmpty(hdnLoanId.Value) ? "Loan added. Use the Payment / Recovery button to record the amount paid." : "Loan saved.");
         ShowForm(false);
+    }
+
+    // the receivable account chosen on the form; the loan is saved already, a problem here is only shown
+    private void SaveAccount(clsLoanRegister loan, DataRow before)
+    {
+        string choice = ddlAccount.SelectedValue, linked = before == null ? "" : S(before, "LoanAccountID"), message = "";
+        bool ok = true;
+
+        if (choice == "")
+            return;                                             // old loan, left for later
+
+        // an edited loan whose old row could not be read: never open an account on a guess
+        if (before == null && !string.IsNullOrEmpty(hdnLoanId.Value))
+            return;
+
+        // another borrower was chosen but the account box still shows the account of the first one
+        bool otherBorrower = before != null &&
+            (Id(S(before, "MemberID")) != Id(loan.MemberID) || Id(S(before, "memberChildID")) != Id(loan.MemberChildID) ||
+             Id(S(before, "EmployeeID")) != Id(loan.EmployeeID) ||
+             (Id(loan.MemberID) == "" && Id(loan.EmployeeID) == "" && !S(before, "BorrowerName").Equals(loan.BorrowerName, StringComparison.OrdinalIgnoreCase)));
+
+        if (choice == AutoAccount || (choice == linked && otherBorrower))
+        {
+            ok = clsLoanAccount.Ensure(CurrentCompanyId, loan.LoanApprovalID, true, out message);
+        }
+        else if (choice != linked)
+        {
+            var acc = new clsLoanAccount();
+            ok = acc.Link(CurrentCompanyId, Convert.ToInt32(loan.LoanApprovalID), choice);
+            message = ok ? "Linked to account " + choice + "." : acc.ErrMessage;
+        }
+
+        if (!ok) Toast("error", "The loan is saved, but its receivable account is not set: " + message);
+        else if (message.Length > 0) Toast("success", message);
+    }
+
+    private static string Id(string value)
+    {
+        return string.IsNullOrEmpty(value) || value == "0" ? "" : value;
     }
 
     // an amount box (shown as 2,500.00): empty, or a number >= 0 (> 0 when required); out = invariant text

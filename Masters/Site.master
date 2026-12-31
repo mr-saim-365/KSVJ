@@ -179,6 +179,10 @@
 
                         <li class="submenu-group-title">Communication</li>
 
+                        <%-- Needs the role-access entry of SQL/dues_reminder.sql --%>
+                        <li id="limemberDuesReminders" runat="server">
+                            <asp:HyperLink ID="hrmemberDuesReminders" runat="server" NavigateUrl="~/Admin/DuesReminders.aspx" Text="Dues Reminders" /></li>
+
                         <li id="limemberEmailHistory" runat="server">
                             <asp:HyperLink ID="hrmemberEmailHistory" runat="server" NavigateUrl="~/Admin/EmailHistory.aspx" Text="Email History" /></li>
 

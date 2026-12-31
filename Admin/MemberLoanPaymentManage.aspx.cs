@@ -1,5 +1,8 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
+using System.Globalization;
+using System.Web;
 using System.Web.UI;
 using System.Web.UI.WebControls;
 
@@ -18,6 +21,14 @@ public partial class MemberLoanPaymentManage : System.Web.UI.Page
         get { return Convert.ToString(ViewState["LoanMemberId"]); }
         set { ViewState["LoanMemberId"] = value; }
     }
+
+    // ---- automatic vouchers (SQL\loan_voucher_posting.sql) ----
+    private DateTime? _start;                                   // entries from this day on get a voucher
+    private string _accountTitle = "";                          // the loan's receivable account ("" = not set)
+    private readonly Dictionary<string, DataRow> _posting = new Dictionary<string, DataRow>();   // entry -> its voucher side
+
+    // changing or deleting an entry changes its posted voucher: Admin only, the same rule as unposting on Voucher Entry
+    private bool IsAdmin => Convert.ToString(Session["RoleId"]) == "1";
 
     protected void Page_Load(object sender, EventArgs e)
     {
@@ -82,8 +93,91 @@ public partial class MemberLoanPaymentManage : System.Web.UI.Page
             return;
         }
 
+        LoadPosting();
         gvPaymentDetail.DataSource = (ds.Tables.Count > 0) ? ds.Tables[0] : null;
         gvPaymentDetail.DataBind();
+    }
+
+    private bool LoadPosting()
+    {
+        _posting.Clear();
+        var obj = new clsmemberLoans { LoanApprovalID = LoanApprovalId, CompanyID = CurrentCompanyId };
+        var ds = new DataSet();
+
+        if (!obj.LoadPostingInfo(ref ds) || ds.Tables[0].Rows.Count == 0)
+        {
+            litPosting.Text = Note("danger", "The voucher information could not be loaded. " + obj.ErrMessage);
+            return false;
+        }
+
+        DataRow r = ds.Tables[0].Rows[0];
+        _start = r["StartDate"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(r["StartDate"]);
+        _accountTitle = Convert.ToString(r["AccountTitle"]);
+
+        foreach (DataRow p in ds.Tables[1].Rows)
+            _posting[Convert.ToString(p["LoanPaymentID"])] = p;
+
+        string from = _start.HasValue ? _start.Value.ToString("dd-MMM-yyyy", CultureInfo.InvariantCulture) : "";
+
+        if (!_start.HasValue)
+            litPosting.Text = "";
+        else if (_accountTitle.Length == 0)
+            litPosting.Text = Note("warning", "This loan has no receivable account, so entries dated " + from +
+                " or later cannot be saved. Set it on Loan Register, Edit, Receivable account.");
+        else
+            litPosting.Text = Note("light", "Account: " + Convert.ToString(r["AccountID"]) + " - " + _accountTitle +
+                ". Entries dated " + from + " or later make their voucher automatically.");
+        return true;
+    }
+
+    private static string Note(string kind, string text)
+    {
+        return "<div class=\"alert alert-" + kind + " py-2 small\">" + HttpUtility.HtmlEncode(text) + "</div>";
+    }
+
+    private bool HasVoucher(string paymentId)
+    {
+        DataRow p;
+        return _posting.TryGetValue(paymentId ?? "", out p) && p["VoucherId"] != DBNull.Value;
+    }
+
+    protected string VoucherCell(object paymentId)
+    {
+        DataRow p;
+        if (!_posting.TryGetValue(Convert.ToString(paymentId), out p)) return "";
+
+        if (p["VoucherId"] != DBNull.Value)
+        {
+            string id = Convert.ToString(p["VoucherId"]);
+            return "<a href=\"VoucherEntry.aspx?id=" + HttpUtility.UrlEncode(id) + "\">" + HttpUtility.HtmlEncode(p["VoucherType"] + " " + id) + "</a>";
+        }
+
+        return _start.HasValue && p["TransDate"] != DBNull.Value && Convert.ToDateTime(p["TransDate"]) >= _start.Value
+            ? "<span class=\"badge text-bg-danger\" title=\"Edit and save the entry to post it\">Not posted</span>" : "";
+    }
+
+    // the account on the other side: cash / bank accounts, or for an adjustment every other transaction account
+    private void BindContra(string selected)
+    {
+        bool adjustment = ddlKind.SelectedValue == "1";
+        litContraLabel.Text = adjustment ? "Adjust against account" : hdnIsReceipt.Value == "true" ? "Received in (cash / bank)" : "Paid from (cash / bank)";
+
+        ddlContra.Items.Clear();
+        ddlContra.Items.Add(new ListItem("Select account", ""));
+
+        var ds = new DataSet();
+        if (new clsVoucherEntry { CompanyId = CurrentCompanyId }.LoadAccounts(ref ds) && ds.Tables.Count > 0)
+            foreach (DataRow r in ds.Tables[0].Rows)
+                if ((Convert.ToString(r["IsCashBank"]) == "1") != adjustment)
+                    ddlContra.Items.Add(new ListItem(Convert.ToString(r["AccountID"]) + " - " + Convert.ToString(r["AccountTitle"]), Convert.ToString(r["AccountID"])));
+
+        if (!string.IsNullOrEmpty(selected) && ddlContra.Items.FindByValue(selected) != null)
+            ddlContra.SelectedValue = selected;
+    }
+
+    protected void ddlKind_SelectedIndexChanged(object sender, EventArgs e)
+    {
+        BindContra("");
     }
 
     /// <summary>
@@ -97,14 +191,22 @@ public partial class MemberLoanPaymentManage : System.Web.UI.Page
     {
         if (e.Row.RowType != DataControlRowType.DataRow) return;
 
-        string post = DataBinder.Eval(e.Row.DataItem, "Post")?.ToString();
+        string id = DataBinder.Eval(e.Row.DataItem, "LoanPaymentID")?.ToString();
+        bool posted = DataBinder.Eval(e.Row.DataItem, "Post")?.ToString() == "1", voucher = HasVoucher(id);
+
+        // an entry with an automatic voucher: Admin only. An older posted entry cannot be deleted (its voucher was made by hand).
         var btnDelete = e.Row.FindControl("btnDelete") as LinkButton;
-        if (btnDelete != null) btnDelete.Visible = post != "1";
+        if (btnDelete != null) btnDelete.Visible = voucher ? IsAdmin : !posted;
+
+        var btnEdit = e.Row.FindControl("btnEdit") as LinkButton;
+        if (btnEdit != null) btnEdit.Visible = !voucher || IsAdmin;
     }
 
     protected void gvPaymentDetail_RowCommand(object sender, GridViewCommandEventArgs e)
     {
         string paymentId = e.CommandArgument.ToString();
+
+        if (!MayChange(paymentId)) return;
 
         switch (e.CommandName)
         {
@@ -118,10 +220,20 @@ public partial class MemberLoanPaymentManage : System.Web.UI.Page
         }
     }
 
+    // the entry belongs to this loan, and an entry with a voucher is changed by the Admin only
+    private bool MayChange(string paymentId)
+    {
+        if (!LoadPosting()) { toastrError("The entry could not be checked."); return false; }
+        if (!_posting.ContainsKey(paymentId ?? "")) { toastrError("Record not found."); return false; }
+        if (HasVoucher(paymentId) && !IsAdmin) { toastrError("Only the Admin can change an entry that has a posted voucher."); return false; }
+        return true;
+    }
+
     private void ClearForm()
     {
         hdnPaymentId.Value = "";
-        txtPaymentDate.Text = DateTime.Now.ToString("yyyy-MM-dd");
+        ddlKind.SelectedValue = "0";
+        txtPaymentDate.Text = DateTime.Now.ToString(modGeneral.SHORTDATEFORMATDISPLAY);
         txtChequeNo.Text = "";
         txtChequeDate.Text = "";
         txtCredit.Text = "0";
@@ -140,6 +252,7 @@ public partial class MemberLoanPaymentManage : System.Web.UI.Page
         ClearForm();
         hdnIsReceipt.Value = "false";
         litFormTitle.Text = "Record Payment (Disbursement)";
+        BindContra("");
         txtCredit.Enabled = true;
         txtDebit.Enabled = false;
         pnlPaymentForm.Visible = true;
@@ -150,6 +263,7 @@ public partial class MemberLoanPaymentManage : System.Web.UI.Page
         ClearForm();
         hdnIsReceipt.Value = "true";
         litFormTitle.Text = "Record Receipt (Repayment)";
+        BindContra("");
         txtCredit.Enabled = false;
         txtDebit.Enabled = true;
         pnlPaymentForm.Visible = true;
@@ -161,20 +275,17 @@ public partial class MemberLoanPaymentManage : System.Web.UI.Page
         pnlPaymentForm.Visible = false;
     }
 
-    private static string ToHtmlDateValue(string displayDate)
+    // the date boxes use the calendar (dd-MM-yyyy); yyyy-MM-dd is read as well
+    private static DateTime? ParseDate(string text)
     {
-        if (string.IsNullOrEmpty(displayDate)) return "";
-        return DateTime.TryParseExact(displayDate, modGeneral.SHORTDATEFORMATDISPLAY, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime dt)
-            ? dt.ToString("yyyy-MM-dd")
-            : "";
+        DateTime d;
+        return DateTime.TryParseExact((text ?? "").Trim(), new[] { modGeneral.SHORTDATEFORMATDISPLAY, "yyyy-MM-dd" },
+            CultureInfo.InvariantCulture, DateTimeStyles.None, out d) ? d : (DateTime?)null;
     }
 
-    private static string ToShortDateDisplay(string htmlDateValue)
+    private static string DateBox(object value)
     {
-        if (string.IsNullOrEmpty(htmlDateValue)) return "";
-        return DateTime.TryParseExact(htmlDateValue, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime dt)
-            ? dt.ToString(modGeneral.SHORTDATEFORMATDISPLAY)
-            : "";
+        return value == null || value == DBNull.Value ? "" : Convert.ToDateTime(value).ToString(modGeneral.SHORTDATEFORMATDISPLAY);
     }
 
     private void LoadPaymentForEdit(string paymentId)
@@ -216,9 +327,19 @@ public partial class MemberLoanPaymentManage : System.Web.UI.Page
         txtCredit.Enabled = !isReceipt;
         txtDebit.Enabled = isReceipt;
 
-        txtPaymentDate.Text = ToHtmlDateValue(row["TransDate"] == DBNull.Value ? "" : Convert.ToDateTime(row["TransDate"]).ToString(modGeneral.SHORTDATEFORMATDISPLAY));
+        txtPaymentDate.Text = DateBox(row["TransDate"]);
         txtChequeNo.Text = row["ChequeNo"]?.ToString();
-        txtChequeDate.Text = row["ChequeDate"] == DBNull.Value ? "" : ToHtmlDateValue(Convert.ToDateTime(row["ChequeDate"]).ToString(modGeneral.SHORTDATEFORMATDISPLAY));
+        // the list shows the entry date when there is no cheque date: keep the box empty without a cheque
+        txtChequeDate.Text = txtChequeNo.Text.Trim().Length == 0 ? "" : DateBox(row["ChequeDate"]);
+
+        DataRow p;
+        if (_posting.TryGetValue(paymentId, out p))
+        {
+            ddlKind.SelectedValue = Convert.ToBoolean(p["IsAdjustment"]) ? "1" : "0";
+            BindContra(Convert.ToString(p["ContraAccountID"]));
+        }
+        else BindContra("");
+
         txtCredit.Text = credit.ToString();
         txtDebit.Text = debit.ToString();
         txtNarration.Text = row["Remarks"]?.ToString();
@@ -230,9 +351,16 @@ public partial class MemberLoanPaymentManage : System.Web.UI.Page
     {
         bool isReceipt = hdnIsReceipt.Value == "true";
 
-        if (string.IsNullOrEmpty(txtPaymentDate.Text))
+        DateTime? date = ParseDate(txtPaymentDate.Text), chequeDate = ParseDate(txtChequeDate.Text);
+
+        if (!date.HasValue)
         {
-            toastrError("Please enter the Date.");
+            toastrError("Please enter the Date as dd-MM-yyyy.");
+            return;
+        }
+        if (txtChequeDate.Text.Trim().Length > 0 && !chequeDate.HasValue)
+        {
+            toastrError("Please enter the Cheque Date as dd-MM-yyyy.");
             return;
         }
 
@@ -250,61 +378,38 @@ public partial class MemberLoanPaymentManage : System.Web.UI.Page
             return;
         }
 
-        decimal.TryParse(litApprovedAmount.Text, out decimal approvedAmt);
-        decimal.TryParse(litTotalPaid.Text, out decimal totalPaid);
-        decimal.TryParse(litTotalReceived.Text, out decimal totalReceived);
+        bool isEdit = !string.IsNullOrEmpty(hdnPaymentId.Value);
+        if (isEdit && !MayChange(hdnPaymentId.Value)) return;
 
-        if (!isReceipt && (totalPaid + creditAmt) > approvedAmt)
-        {
-            toastrError("This would exceed the Approved Amount already paid out.");
-            return;
-        }
-        if (isReceipt && (totalReceived + debitAmt) > totalPaid)
-        {
-            toastrError("Receiving amount cannot be greater than the amount already paid.");
-            return;
-        }
+        // the borrower's receivable account, if it could not be opened when the loan was saved: the voucher below needs it
+        string accountMsg;
+        if (clsLoanAccount.Ensure(CurrentCompanyId, LoanApprovalId, false, out accountMsg) && accountMsg.Length > 0)
+            toastrSuccess(accountMsg);
 
+        // the entry and its voucher are saved together; the amounts are checked against the loan in the database
         var loanObj = new clsmemberLoans
         {
             CompanyID = CurrentCompanyId,
-            MemberID = LoanMemberId,
             LoanApprovalID = LoanApprovalId,
-            TransDate = ToShortDateDisplay(txtPaymentDate.Text),
+            LoanPaymentID = hdnPaymentId.Value,
             ChequeNo = txtChequeNo.Text.Trim(),
-            ChequeDate = ToShortDateDisplay(txtChequeDate.Text),
-            Debit = isReceipt ? debitAmt.ToString() : "0",
-            Credit = isReceipt ? "0" : creditAmt.ToString(),
-            Narration = txtNarration.Text.Trim(),
-            Locked = "1"
+            Narration = txtNarration.Text.Trim()
         };
 
-        bool success;
-        bool isEdit = !string.IsNullOrEmpty(hdnPaymentId.Value);
-
-        if (isEdit)
+        if (!loanObj.SaveEntry(date.Value, isReceipt, ddlKind.SelectedValue == "1", isReceipt ? debitAmt : creditAmt, ddlContra.SelectedValue,
+                               chequeDate, Convert.ToString(Session["UserId"]), Convert.ToString(Session["CountryId"])))
         {
-            loanObj.LoanPaymentID = hdnPaymentId.Value;
-            success = loanObj.UpdateLoanPaymentOrRecovery();
-        }
-        else
-        {
-            success = loanObj.InsertLoanPaymentOrRecovery();
-        }
-
-        if (!success)
-        {
-            toastrError(string.IsNullOrEmpty(loanObj.ErrMessage) ? "Failed to save record." : loanObj.ErrMessage);
+            toastrError(loanObj.ResultMessage);
             return;
         }
 
-        toastrSuccess(isEdit ? "Record updated successfully." : "Record saved successfully.");
+        toastrSuccess(loanObj.ResultMessage);
 
         // the transaction is saved whatever happens to the email
         if (chkEmail.Checked)
         {
             string problem = clsLoanMail.Send(LoanApprovalId, CurrentCompanyId, isReceipt, isEdit, isReceipt ? debitAmt : creditAmt,
-                ToShortDateDisplay(txtPaymentDate.Text), txtChequeNo.Text.Trim(), txtNarration.Text.Trim());
+                date.Value.ToString(modGeneral.SHORTDATEFORMATDISPLAY), txtChequeNo.Text.Trim(), txtNarration.Text.Trim());
 
             if (problem.Length == 0) toastrSuccess("Email sent to the borrower.");
             else toastrError("Saved, but the email was not sent: " + problem);

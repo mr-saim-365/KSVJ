@@ -95,6 +95,9 @@
                             </asp:TemplateField>
                             <asp:BoundField DataField="LoanCategory" HeaderText="Category" />
                             <asp:BoundField DataField="LoanForName" HeaderText="Loan For" />
+                            <asp:TemplateField HeaderText="Account">
+                                <ItemTemplate><%# AccountCell(Eval("LoanApprovalID")) %></ItemTemplate>
+                            </asp:TemplateField>
                             <asp:BoundField DataField="Paid" HeaderText="Paid" DataFormatString="{0:N0}" ItemStyle-CssClass="num" />
                             <asp:BoundField DataField="Received" HeaderText="Received" DataFormatString="{0:N0}" ItemStyle-CssClass="num" />
                             <asp:BoundField DataField="Balance" HeaderText="Balance" DataFormatString="{0:N0}" ItemStyle-CssClass="num" />
@@ -170,11 +173,11 @@
 
                     <div class="col-md-4">
                         <label class="form-label">Borrower / student name <asp:Literal ID="litNameHint" runat="server" Text="(optional for a member)" /></label>
-                        <asp:TextBox ID="txtBorrowerName" runat="server" CssClass="form-control" MaxLength="200" />
+                        <asp:TextBox ID="txtBorrowerName" runat="server" CssClass="form-control " MaxLength="200" />
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Father's / husband name</label>
-                        <asp:TextBox ID="txtBorrowerFather" runat="server" CssClass="form-control" MaxLength="200" />
+                        <asp:TextBox ID="txtBorrowerFather" runat="server" CssClass="form-control " MaxLength="200" />
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Contact #</label>
@@ -190,11 +193,11 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Request Date</label>
-                        <asp:TextBox ID="txtRequestDate" runat="server" CssClass="form-control" TextMode="Date" />
+                        <asp:TextBox ID="txtRequestDate" runat="server" CssClass="form-control calendar"  />
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Approved On</label>
-                        <asp:TextBox ID="txtApprovedOn" runat="server" CssClass="form-control" TextMode="Date" />
+                        <asp:TextBox ID="txtApprovedOn" runat="server" CssClass="form-control calendar" />
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Request Amount</label>
@@ -210,7 +213,7 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Recovery Start</label>
-                        <asp:TextBox ID="txtRecoveryStart" runat="server" CssClass="form-control" TextMode="Date" />
+                        <asp:TextBox ID="txtRecoveryStart" runat="server" CssClass="form-control calendar"  />
                     </div>
                     <div class="col-md-4">
                         <label class="form-label">Instalment Plan</label>
@@ -225,6 +228,15 @@
                     <div class="col-md-4">
                         <label class="form-label">Instalment Amount</label>
                         <asp:TextBox ID="txtInstalmentAmt" runat="server" CssClass="form-control num-int" />
+                    </div>
+                </div>
+
+                <div class="sub mt-3">Accounts</div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Receivable account (Chart of Account)</label>
+                        <asp:DropDownList ID="ddlAccount" runat="server" CssClass="form-select chzn-select" />
+                        <small class="text-muted"><asp:Literal ID="litAccountHint" runat="server" /></small>
                     </div>
                 </div>
 
@@ -264,7 +276,7 @@
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Bond Paper</label>
-                        <asp:DropDownList ID="ddlBond" runat="server" CssClass="form-select">
+                        <asp:DropDownList ID="ddlBond" runat="server" CssClass="form-select chzn-select">
                             <asp:ListItem Text="" Value="" />
                             <asp:ListItem Text="Yes" Value="Yes" />
                             <asp:ListItem Text="No" Value="No" />
@@ -272,7 +284,7 @@
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Adv. Cheques</label>
-                        <asp:DropDownList ID="ddlAdvChq" runat="server" CssClass="form-select">
+                        <asp:DropDownList ID="ddlAdvChq" runat="server" CssClass="form-select chzn-select">
                             <asp:ListItem Text="" Value="" />
                             <asp:ListItem Text="Yes" Value="Yes" />
                             <asp:ListItem Text="No" Value="No" />

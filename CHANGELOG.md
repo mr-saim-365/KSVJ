@@ -3,6 +3,32 @@
 Each entry lists what changed, which files to upload, and any database or config steps.
 Newest first.
 
+## 2026-12-31 - Loan payments and recoveries make their voucher
+
+**What:** from the start date (`tb_loan_posting_setting`, 01-Jan-2027) an entry on Loan Payment / Recovery is saved together with its posted voucher: paid = PV (Dr loan account, Cr cash / bank), received = RV, adjustment without cash = JV. New boxes on the form: Made by, account. Entries dated before the start date make no voucher.
+- From that day staff must NOT make loan vouchers on Voucher Entry. That page shows a warning when a voucher uses the account of a loan.
+- An entry with a voucher is changed / deleted by the Admin only; the voucher follows. Its voucher cannot be unposted on Voucher Entry.
+- Fixed: a date picked from the calendar on this page was saved empty (the box is dd-MM-yyyy, the code read yyyy-MM-dd). Editing a payment no longer counts its own amount twice in the approved-amount check.
+
+**Upload:** `Admin/MemberLoanPaymentManage.aspx` + `.cs`, `Admin/VoucherEntry.aspx.cs`, `App_Code/DAL/clsmemberLoans.cs`, `clsRecycleBin.cs`, `clsVoucherEntry.cs`. **SQL (first):** `SQL/loan_receivable_account.sql`, then `SQL/loan_voucher_posting.sql`.
+
+## 2026-12-31 - Loan: receivable account opened automatically
+
+**What:** saving a loan (Loan Register, Member loan approval, Education loan approval) opens the borrower's account in the Chart of Account and links the loan to it: Staff under 1308001, H.E. under 1308002, Member and Wasahat under 1308003. The same borrower and category uses the same account again. Loan Register shows the account of each loan; Edit has the box "Receivable account".
+- Loans from before this change are not touched: choose their existing account on Loan Register -> Edit.
+- No voucher or ledger line is written: loan payments and recoveries still do not post to the accounts.
+
+**Upload:** `Admin/LoanRegister.aspx` + `.cs`, `Admin/MemberLoanApprovalManage.aspx.cs`, `Admin/MemberLoanApprovalEducationManage.aspx.cs`, `Admin/MemberLoanPaymentManage.aspx.cs`, `App_Code/DAL/clsLoanAccount.cs`. **SQL (first):** `SQL/loan_receivable_account.sql`.
+
+## 2026-12-31 - Dues Reminders (email, version 1)
+
+**What:** new page Setup -> Member -> Dues Reminders: active members with unpaid monthly fee (family, months, text filter), email preview, send to the chosen members (20 per click), list of sent reminders with the amount paid since.
+- Test mode is the default (`DuesReminder_Live` = false or missing): mails go only to the address typed on the page.
+- Skipped: no valid email, reminded in the last 15 days, online payment waiting for approval, inactive / deceased / DOJ / Overseas members. Dues and last reminder are checked again in the database right before each email.
+- Every mail is in Email History (tags "Dues Reminder" / "Dues Reminder Test").
+
+**Upload:** `Admin/DuesReminders.aspx` + `.cs`, `App_Code/DAL/clsMemberReminder.cs`, `Masters/Site.master`. **Web.config:** key `DuesReminder_Live`. **SQL:** `SQL/dues_reminder.sql`.
+
 ## 2026-10-06 - Accounts migration redone: only two digits added (old 5th level = 12 digits)
 
 **What:** the id rule is now exactly "two digits added in all": a 0 after the 2nd digit (level 3) and a 0 before the level-4 group. Levels 1-4 are unchanged (`1101` -> `11001`, `1101001` -> `110010001`); the old 5th level keeps its own digits (`1308001001` -> `130080001001`, 12 digits; before it was 13). The ids stay prefixed by their parent, no account is renumbered or moved.

@@ -87,6 +87,8 @@
     <asp:UpdatePanel ID="upContent" runat="server">
         <ContentTemplate>
 
+            <asp:Literal ID="litPosting" runat="server" />
+
             <div class="d-flex justify-content-between align-items-center mb-2">
                 <h6 class="mb-0">Payment / Recovery History</h6>
                 <div class="d-flex gap-2">
@@ -116,7 +118,7 @@
                         <asp:BoundField DataField="Debit" HeaderText="Received" ItemStyle-HorizontalAlign="Right" DataFormatString="{0:n2}" />
                         <asp:BoundField DataField="Credit" HeaderText="Paid" ItemStyle-HorizontalAlign="Right" DataFormatString="{0:n2}" />
                         <asp:BoundField DataField="RunningTotal" HeaderText="Balance" ItemStyle-HorizontalAlign="Right" DataFormatString="{0:n2}" />
-                        <asp:BoundField DataField="VoucherId" HeaderText="Voucher" />
+                        <asp:TemplateField HeaderText="Voucher"><ItemTemplate><%# VoucherCell(Eval("LoanPaymentID")) %></ItemTemplate></asp:TemplateField>
 
                         <asp:TemplateField HeaderText="Actions">
                             <ItemTemplate>
@@ -129,7 +131,7 @@
                                     </asp:LinkButton>
                                     <asp:LinkButton ID="btnDelete" runat="server" CssClass="btn btn-outline-danger"
                                         CommandName="DeletePayment" CommandArgument='<%# Eval("LoanPaymentID") %>'
-                                        OnClientClick="return ShowConfirm(this,'Delete Record?','It moves to the Recycle Bin, where a super user can restore it.','warning','Delete','#d33');" ToolTip="Delete">
+                                        OnClientClick="return ShowConfirm(this,'Delete Record?','The entry moves to the Recycle Bin. Its voucher is removed from the accounts.','warning','Delete','#d33');" ToolTip="Delete">
                                         <i class="fa-solid fa-trash"></i>
                                     </asp:LinkButton>
                                 </div>
@@ -158,6 +160,18 @@
                         <asp:TextBox ID="txtChequeDate" runat="server" CssClass="form-control calendar"  />
                     </div>
 
+                    <div class="col-md-4">
+                        <label class="form-label">Made by <span class="required-mark">*</span></label>
+                        <asp:DropDownList ID="ddlKind" runat="server" CssClass="form-select chzn-select" AutoPostBack="true" OnSelectedIndexChanged="ddlKind_SelectedIndexChanged">
+                            <asp:ListItem Text="Cash / Bank" Value="0" Selected="True" />
+                            <asp:ListItem Text="Adjustment (no cash)" Value="1" />
+                        </asp:DropDownList>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label"><asp:Literal ID="litContraLabel" runat="server" /> <span class="required-mark">*</span></label>
+                        <asp:DropDownList ID="ddlContra" runat="server" CssClass="form-select chzn-select" />
+                    </div>
+
                     <div class="col-md-6">
                         <label class="form-label">Paying (loan disbursement) <span class="required-mark">*</span></label>
                         <asp:TextBox ID="txtCredit" runat="server" CssClass="form-control" />
@@ -183,7 +197,7 @@
                     <asp:LinkButton ID="btnFormCancel" runat="server" CssClass="btn btn-outline-secondary" OnClick="btnFormCancel_Click" CausesValidation="false">
                         Cancel
                     </asp:LinkButton>
-                    <asp:LinkButton ID="btnSave" runat="server" CssClass="btn btn-primary" OnClick="btnSave_Click" CausesValidation="false">
+                    <asp:LinkButton ID="btnSave" runat="server" CssClass="btn btn-primary" OnClick="btnSave_Click" CausesValidation="false" OnClientClick="if (this.dataset.busy) return false; this.dataset.busy = '1'; this.classList.add('disabled');">
                         <i class="fa-solid fa-lock me-1"></i> Save &amp; Lock
                     </asp:LinkButton>
                 </div>

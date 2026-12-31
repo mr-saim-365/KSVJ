@@ -68,14 +68,14 @@
                         </div>
                         <div class="col-6 col-md-2">
                             <label>Date From</label>
-                            <asp:TextBox ID="txtFrom" runat="server" CssClass="form-control" TextMode="Date" />
+                            <asp:TextBox ID="txtFrom" runat="server" CssClass="form-control calendar"  />
                         </div>
                     </asp:PlaceHolder>
 
                     <asp:PlaceHolder ID="phTo" runat="server">
                         <div class="col-6 col-md-2">
                             <label><asp:Literal ID="litToLabel" runat="server" Text="Date To" /></label>
-                            <asp:TextBox ID="txtTo" runat="server" CssClass="form-control" TextMode="Date" />
+                            <asp:TextBox ID="txtTo" runat="server" CssClass="form-control calendar" />
                         </div>
                     </asp:PlaceHolder>
 

@@ -21,6 +21,7 @@ public class clsRecycleBin : cls_Database
         public string Unique, Scope;           // restore is refused when another row has the same Unique (within Scope)
         public string[] Parents = new string[0];   // "column=table.key" that must still exist on restore
         public string[] Children = new string[0];  // "table.column": rows that belong to the record and go with it
+        public string Prepare;                     // SQL run just before the record is taken out (same transaction)
         public string Block, BlockRestore;         // SQL answering why it must not happen (@ID, @Company); no row = fine
     }
 
@@ -134,7 +135,21 @@ public class clsRecycleBin : cls_Database
             Name = "CONCAT((SELECT TOP 1 m.MemberName FROM tb_member_mst m WHERE m.memberId = s.MemberID), ' - paid ', s.Credit, ' received ', s.Debit, ' on ', CONVERT(varchar(11), s.TransDate, 106))",
             Uses = new string[0],
             Parents = new[] { "LoanApprovalID=tb_member_loan_det.LoanApprovalID", "MemberID=tb_member_mst.memberId" },
-            Block = "SELECT 'A posted payment cannot be deleted.' FROM tb_member_loan_payment WHERE LoanPaymentID = @ID AND Post = 1" });
+// An entry with an automatic voucher (loan_voucher_posting.sql) goes with its voucher. An older posted entry, whose voucher
+            // was made by hand, still cannot be deleted. A restored entry comes back without voucher: edit and save it to post it again.
+            Block = "SELECT TOP 1 CASE " +
+                "WHEN p.Post = 1 AND m.VoucherId IS NULL THEN 'A posted payment cannot be deleted.' " +
+                "WHEN m.VoucherId IS NOT NULL AND dbo.fnFiscalYearIsOpen(CONVERT(varchar(50), @Company), m.FiscalYearId) = 0 THEN 'The voucher of this entry belongs to a closed fiscal year.' " +
+                "WHEN p.Credit > 0 AND (SELECT SUM(ISNULL(x.Credit, 0)) - SUM(ISNULL(x.Debit, 0)) FROM tb_member_loan_payment x WHERE x.LoanApprovalID = p.LoanApprovalID) < p.Credit " +
+                "THEN 'The borrower has already returned part of this amount: delete the recoveries first.' ELSE '' END " +
+                "FROM tb_member_loan_payment p LEFT JOIN Account_VoucherEMaster m ON m.CompanyId = @Company AND " +
+                "m.VoucherId = TRY_CONVERT(bigint, NULLIF(CONVERT(varchar(50), p.VoucherId), '')) WHERE p.LoanPaymentID = @ID",
+            Prepare = "DECLARE @V bigint = (SELECT NULLIF(TRY_CONVERT(bigint, NULLIF(CONVERT(varchar(50), VoucherId), '')), 0) FROM tb_member_loan_payment WHERE LoanPaymentID = @ID); " +
+                "IF @V IS NOT NULL BEGIN " +
+                "DELETE FROM Account_Transaction WHERE VoucherId = @V AND CompanyId = @Company; " +
+                "DELETE FROM Account_VoucherEDetail WHERE VoucherId = @V AND CompanyId = @Company; " +
+                "DELETE FROM Account_VoucherEMaster WHERE VoucherId = @V AND CompanyId = @Company; " +
+                "UPDATE tb_member_loan_payment SET VoucherId = NULL, Post = 0 WHERE LoanPaymentID = @ID; END" });
 
         Items["voucher"].BlockRestore =
             "SELECT 'This fiscal year is closed: the voucher cannot be restored.' WHERE EXISTS (SELECT 1 FROM tb_recycle_bin b " +
@@ -160,6 +175,8 @@ public class clsRecycleBin : cls_Database
 
             string blocked = Ask(connection, tx, item.Block, key);
             if (blocked.Length > 0) return blocked;
+
+            if (item.Prepare != null) Ask(connection, tx, item.Prepare, key);
 
             DataTable row = Query(connection, tx,
                 "SELECT * FROM " + item.Table + " WITH (UPDLOCK) WHERE " + item.Key + " = @ID", key);
