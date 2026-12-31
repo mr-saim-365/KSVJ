@@ -2,6 +2,13 @@
 [Bb]in/
 [Oo]bj/
 
+# Root Bin IS committed: this is a Website project, so NuGet restore
+# does not fill it. Update Bin when you update a package.
+!/[Bb]in/
+/[Bb]in/*.refresh
+/[Bb]in/*.pdb
+/[Bb]in/PenTech.*
+
 # ── Visual Studio per-user / cache files ──
 .vs/
 *.suo
