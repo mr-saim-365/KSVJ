@@ -17,6 +17,11 @@
         .ins-kpi .l { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6b7a90; }
         .ins-kpi .v { font-size: 22px; font-weight: 800; color: #1f2a44; line-height: 1.2; margin-top: 2px; }
         .ins-kpi .s { font-size: 12px; color: #6b7a90; }
+        .ln-follow { max-height: 260px; overflow: auto; }
+        .ln-follow td, .ln-follow th { font-size: 12.5px; white-space: nowrap; }
+        .ln-follow td { vertical-align: middle; }
+        .ln-btn { border-radius: 8px; font-size: 12px; font-weight: 600; padding: 4px 12px; white-space: nowrap; }
+        .ln-follow td.n, .ln-follow th.n { text-align: right; }
         .ins-kpi.good .v { color: #1b7a3d; } .ins-kpi.bad .v { color: #b3261e; }
     </style>
 
@@ -352,6 +357,27 @@
             </div>
         </asp:Panel>
 
+        <%-- loan insights for the roles that may open the Loan Register; borrower names for the Admin only --%>
+        <asp:Panel runat="server" ID="pnlLoanInsights" CssClass="mt-4" Visible="false">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0"><i class="bi bi-cash-coin me-1 text-primary"></i> Loan insights <span class="text-muted fw-normal small">- same figures as the Loan Register</span></h6>
+                <a href="LoanRegister.aspx" class="btn btn-primary btn-sm ln-btn"><i class="bi bi-journal-text me-1"></i> Loan Register</a>
+            </div>
+            <asp:Literal ID="litLoanKpis" runat="server"></asp:Literal>
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="insight-card"><div class="insight-title">Outstanding by category</div><div class="insight-chart"><canvas id="lnCats"></canvas></div></div>
+                </div>
+                <div class="col-lg-8">
+                    <div class="insight-card"><div class="insight-title">Paid out and recovered, last 12 months</div><div class="insight-chart"><canvas id="lnMonths"></canvas></div></div>
+                </div>
+                <div class="col-12">
+                    <div class="insight-card"><div class="insight-title">Loans to follow up: nothing recovered for 3 months or more (longest first)</div>
+                        <div class="ln-follow"><asp:Literal ID="litLoanFollow" runat="server"></asp:Literal></div></div>
+                </div>
+            </div>
+        </asp:Panel>
+
     </asp:Panel>
 
     <asp:Panel runat="server" ID="pnlMemberCards">
@@ -465,6 +491,31 @@
                         { label: 'Overseas', data: d.months.overseas, backgroundColor: col[2], borderRadius: 3 }] },
                     options: { maintainAspectRatio: false, plugins: { legend: legend },
                         scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } } });
+        }
+
+        // Loan insights (office): called from the server with the balance per category and the amounts per month
+        function lnDraw(d) {
+            if (!window.Chart || !d) return;
+            var rs = function (v) { return 'Rs. ' + Number(v).toLocaleString('en-US'); };
+            var num = function (v) { return Number(v).toLocaleString('en-US'); };
+            ['lnCats', 'lnMonths'].forEach(function (id) { var c = Chart.getChart(id); if (c) c.destroy(); });
+            var el = function (id) { return document.getElementById(id); };
+            var legend = { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } };
+
+            if (el('lnCats') && d.cats.values.length)
+                new Chart(el('lnCats'), { type: 'doughnut',
+                    data: { labels: d.cats.labels, datasets: [{ data: d.cats.values, backgroundColor: ['#2c7be5', '#1b9e5a', '#f2a900', '#8e44ad', '#6c757d'], borderWidth: 2, borderColor: '#fff' }] },
+                    options: { maintainAspectRatio: false, cutout: '58%', plugins: { legend: legend, tooltip: { callbacks: { label: function (c) {
+                        var sum = c.dataset.data.reduce(function (a, b) { return a + b; }, 0);
+                        return c.label + ': ' + rs(c.parsed) + ' (' + (sum ? Math.round(c.parsed * 100 / sum) : 0) + '%)'; } } } } } });
+
+            if (el('lnMonths'))
+                new Chart(el('lnMonths'), { type: 'bar',
+                    data: { labels: d.months.labels, datasets: [
+                        { label: 'Paid out', data: d.months.paid, backgroundColor: '#f2a900', borderRadius: 3 },
+                        { label: 'Recovered', data: d.months.received, backgroundColor: '#1b9e5a', borderRadius: 3 }] },
+                    options: { maintainAspectRatio: false, plugins: { legend: legend, tooltip: { callbacks: { label: function (c) { return c.dataset.label + ': ' + rs(c.parsed.y); } } } },
+                        scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { callback: num } } } } });
         }
 
         // Donation insights (office): called from the server with the data of the fiscal year

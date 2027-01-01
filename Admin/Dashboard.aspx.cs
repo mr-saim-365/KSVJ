@@ -32,6 +32,7 @@ public partial class Dashboard : System.Web.UI.Page
             pnlAdminCards.Visible = true;
             BindMemberInsights();
             BindInsights();
+            BindLoanInsights();
         }
     }
 
@@ -162,6 +163,113 @@ public partial class Dashboard : System.Web.UI.Page
         {
             pnlInsights.Visible = false;
             System.Diagnostics.Debug.WriteLine("Dashboard insights failed: " + ex.Message);
+        }
+    }
+
+    // ------------------------------------------------------------ loan insights (roles with the Loan Register)
+
+    private const int FollowUpMonths = 3;       // a running loan with nothing recovered for this long needs a follow-up
+    private const int FollowUpRows = 15;
+
+    private bool MayOpenLoans()
+    {
+        var role = new clsRoleType { RoleId = Convert.ToString(Session["RoleId"]), CompanyID = Convert.ToString(Session["CompanyId"]) };
+        var ds = new DataSet();
+        return role.GetRole(ref ds) && ds.Tables.Count > 0 && ds.Tables[0].Rows.Cast<DataRow>()
+            .Any(r => string.Equals(Convert.ToString(r["ForMenu"]).Trim(), "LoanRegister.aspx", StringComparison.OrdinalIgnoreCase));
+    }
+
+    // The day the 3 months count from: the last recovery, or the last amount paid out, or a later agreed start of the recovery
+    private static DateTime? QuietSince(DataRow r)
+    {
+        DateTime? last = null;
+        foreach (string column in new[] { "LastReceived", "LastPaid", "RecoveryStartingMonth" })
+            if (r[column] != DBNull.Value && (last == null || Convert.ToDateTime(r[column]) > last))
+                last = Convert.ToDateTime(r[column]);
+        return last;
+    }
+
+    // Loan Register list (sp_Loan_Register_List) and the monthly report (sp_Loan_Report_Monthly): the same figures as those pages
+    private void BindLoanInsights()
+    {
+        try
+        {
+            if (!MayOpenLoans()) return;        // the panel stays hidden
+
+            string company = Session["CompanyId"]?.ToString();
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            DateTime today = DateTime.Today, month = new DateTime(today.Year, today.Month, 1), from = month.AddMonths(-11);
+            DataSet loanSet = new DataSet(), monthSet = new DataSet();
+
+            if (!new clsLoanRegister { CompanyID = company }.List(ref loanSet) || loanSet.Tables.Count == 0 ||
+                !new clsLoanRegister { CompanyID = company }.Monthly(from, month.AddMonths(1).AddDays(-1), ref monthSet) || monthSet.Tables.Count == 0)
+                return;
+
+            var running = loanSet.Tables[0].Rows.Cast<DataRow>().Where(r => Convert.ToString(r["LoanStatus"]) == "Running").ToList();
+            var byMonth = monthSet.Tables[0].Rows.Cast<DataRow>().Where(r => r["MonthStart"] != DBNull.Value).ToList();
+            Func<DateTime, string, decimal> sum = (m, column) =>
+                byMonth.Where(r => Convert.ToDateTime(r["MonthStart"]) == m).Sum(r => Convert.ToDecimal(r[column]));
+
+            DateTime limit = today.AddMonths(-FollowUpMonths);
+            var quiet = running.Select(r => new { Row = r, Since = QuietSince(r) })
+                               .Where(x => x.Since == null || x.Since.Value <= limit)
+                               .OrderBy(x => x.Row["LastReceived"] == DBNull.Value ? DateTime.MinValue : Convert.ToDateTime(x.Row["LastReceived"])).ToList();
+
+            decimal recovered = sum(month, "Received");
+            var sb = new System.Text.StringBuilder("<div class=\"ins-kpis\">");
+            sb.Append(Kpi("Total outstanding", Rs(running.Sum(r => Convert.ToDecimal(r["Balance"]))), "still to be recovered"));
+            sb.Append(Kpi("Running loans", running.Count.ToString("N0"), loanSet.Tables[0].Rows.Count.ToString("N0") + " loans in the register"));
+            sb.Append(Kpi("Recovered this month", Rs(recovered), "last month: " + Rs(sum(month.AddMonths(-1), "Received")), "good"));
+            sb.Append(Kpi("Not paying", quiet.Count.ToString("N0"), Rs(quiet.Sum(x => Convert.ToDecimal(x.Row["Balance"]))) + ", " + FollowUpMonths + " months or more", quiet.Count > 0 ? "bad" : "good"));
+            sb.Append("</div>");
+            litLoanKpis.Text = sb.ToString();
+
+            // follow-up list: the name only for the Admin, other roles see the serial number
+            bool admin = Convert.ToString(Session["RoleId"]) == "1";
+            Func<object, string> enc = v => System.Web.HttpUtility.HtmlEncode(Convert.ToString(v));
+            Func<object, string> day = v => v == DBNull.Value ? "never" : Convert.ToDateTime(v).ToString("dd-MMM-yyyy", inv);
+            var list = new System.Text.StringBuilder();
+
+            if (quiet.Count == 0)
+                list.Append("<div class=\"text-muted small\">Every running loan has a recovery in the last " + FollowUpMonths + " months.</div>");
+            else
+            {
+                list.Append("<table class=\"table table-sm table-hover table-bordered mb-1\"><thead><tr><th>S #</th>" + (admin ? "<th>Borrower</th>" : "") +
+                            "<th>Category</th><th class=\"n\">Balance (Rs.)</th><th>Last recovery</th><th></th></tr></thead><tbody>");
+                foreach (var x in quiet.Take(FollowUpRows))
+                {
+                    DataRow r = x.Row;
+                    list.Append("<tr><td>" + enc(r["LoanSerialNo"]) + "</td>" + (admin ? "<td>" + enc(r["Borrower"]) + "</td>" : "") +
+                                "<td>" + enc(r["LoanCategory"]) + "</td><td class=\"n fw-semibold\">" + Convert.ToDecimal(r["Balance"]).ToString("N0", inv) +
+                                "</td><td>" + day(r["LastReceived"]) + "</td><td class=\"n\"><a href=\"MemberLoanPaymentManage.aspx?lid=" + enc(r["LoanApprovalID"]) +
+                                "&amp;id=" + enc(r["MemberID"]) + "&amp;from=reg\" class=\"btn btn-outline-primary btn-sm ln-btn\" title=\"Payments and recoveries of this loan\"><i class=\"bi bi-eye me-1\"></i> View loan</a></td></tr>");
+                }
+                list.Append("</tbody></table>");
+                if (quiet.Count > FollowUpRows)
+                    list.Append("<div class=\"text-muted small\">and " + (quiet.Count - FollowUpRows) + " more in the Loan Register</div>");
+            }
+            litLoanFollow.Text = list.ToString();
+
+            var cats = running.GroupBy(r => Convert.ToString(r["LoanCategory"]))
+                              .Select(g => new { g.Key, Total = g.Sum(r => Convert.ToDecimal(r["Balance"])) }).OrderByDescending(g => g.Total).ToList();
+            var months = Enumerable.Range(0, 12).Select(i => from.AddMonths(i)).ToList();
+
+            var data = new System.Collections.Generic.Dictionary<string, object>
+            {
+                { "cats", new System.Collections.Generic.Dictionary<string, object>
+                    { { "labels", cats.Select(c => c.Key == "H.E." ? "Higher Education" : c.Key).ToList() }, { "values", cats.Select(c => c.Total).ToList() } } },
+                { "months", new System.Collections.Generic.Dictionary<string, object>
+                    { { "labels", months.Select(m => m.ToString("MMM-yy", inv)).ToList() },
+                      { "paid", months.Select(m => sum(m, "Paid")).ToList() }, { "received", months.Select(m => sum(m, "Received")).ToList() } } }
+            };
+            string json = new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(data).Replace("</", "<\\/");
+            pnlLoanInsights.Visible = true;
+            ClientScript.RegisterStartupScript(GetType(), "lnDrawNow", "lnDraw(" + json + ");", true);
+        }
+        catch (Exception ex)
+        {
+            pnlLoanInsights.Visible = false;
+            System.Diagnostics.Debug.WriteLine("Dashboard loan insights failed: " + ex.Message);
         }
     }
 

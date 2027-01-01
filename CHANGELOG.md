@@ -3,6 +3,13 @@
 Each entry lists what changed, which files to upload, and any database or config steps.
 Newest first.
 
+## 2027-01-01 - Dashboard: loan insights
+
+**What:** new section on the Dashboard: total outstanding, running loans, recovered this month, loans not paying; outstanding by category, paid out and recovered in the last 12 months, and the loans to follow up (nothing recovered for 3 months, counted from the last recovery, the last amount paid out or a later recovery start).
+- Only for roles that have the Loan Register. Borrower names for the Admin only; other roles see the serial number.
+
+**Upload:** `Admin/Dashboard.aspx` + `.cs`. **SQL:** none (uses the Loan Register procedures).
+
 ## 2026-12-31 - Loan payments and recoveries make their voucher
 
 **What:** from the start date (`tb_loan_posting_setting`, 01-Jan-2027) an entry on Loan Payment / Recovery is saved together with its posted voucher: paid = PV (Dr loan account, Cr cash / bank), received = RV, adjustment without cash = JV. New boxes on the form: Made by, account. Entries dated before the start date make no voucher.

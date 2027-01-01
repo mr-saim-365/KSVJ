@@ -104,7 +104,7 @@
 
             <div class="table-responsive mb-3">
                 <asp:GridView ID="gvPaymentDetail" runat="server"
-                    CssClass="table table-hover align-middle"
+                    CssClass="table table-hover table-bordered align-middle"
                     AutoGenerateColumns="false"
                     DataKeyNames="LoanPaymentID"
                     OnRowCommand="gvPaymentDetail_RowCommand"
