@@ -51,6 +51,7 @@
                         <i class="fa-solid fa-trash me-1"></i> Delete</asp:LinkButton>
                     <a id="lnkPrint" runat="server" target="_blank" visible="false" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-print me-1"></i> Print</a>
                     <a id="lnkPdf" runat="server" visible="false" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-file-pdf me-1"></i> PDF</a>
+                    <a id="lnkCheque" runat="server" visible="false" class="btn btn-outline-success btn-sm"><i class="fa-solid fa-money-check me-1"></i> Print Cheque</a>
                     <a id="lnkClose" href="VouchersList.aspx?keep=1" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-xmark me-1"></i> Close</a>
                 </div>
             </div>
@@ -77,7 +78,7 @@
                 </div>
                 <div class="col-6 col-md-2" id="divMode" runat="server">
                     <label class="lbl">Mode</label>
-                    <asp:DropDownList ID="ddlMode" runat="server" CssClass="form-select">
+                    <asp:DropDownList ID="ddlMode" runat="server" CssClass="form-select chzn-select">
                         <asp:ListItem Value="Cash" Text="Cash" />
                         <asp:ListItem Value="Bank" Text="Bank" />
                         <asp:ListItem Value="Cheque" Text="Cheque" />

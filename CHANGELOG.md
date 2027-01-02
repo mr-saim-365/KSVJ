@@ -3,6 +3,14 @@
 Each entry lists what changed, which files to upload, and any database or config steps.
 Newest first.
 
+## 2027-01-02 - Cheque printing
+
+**What:** a posted payment voucher paid from a bank account (1307*) has a new button **Print Cheque**. Number, date and amount come from the voucher; the user gives the payee, the A/C Payee crossing and the printer. Lines with the same cheque number are one cheque. Every print is kept in the history; the same cheque can be printed again only with a reason.
+New page `Admin/ChequeLayout.aspx` (Accounts -> Cheque Layout, Admin): one layout per bank account in mm from the top-left corner, details are dragged on a scan of the cheque, printers with a small X / Y correction, test print on plain paper. Staff can print only after the layout is marked as tested.
+
+**Upload:** `Admin\ChequeLayout.aspx(.cs)`, `Admin\ChequePrint.aspx(.cs)`, `Admin\ChequeFile.ashx`, `Admin\VoucherEntry.aspx(.cs)`, `App_Code\DAL\ChequePdf.cs`, `App_Code\DAL\clsChequePrint.cs`, `js\cheque-layout.js`, `Masters\Site.master`
+**SQL:** run `SQL\cheque_print.sql` on KSVJClone (tables, procedures, menu entry; safe to repeat). Back up first.
+
 ## 2027-01-01 - Dashboard: loan insights
 
 **What:** new section on the Dashboard: total outstanding, running loans, recovered this month, loans not paying; outstanding by category, paid out and recovered in the last 12 months, and the loans to follow up (nothing recovered for 3 months, counted from the last recovery, the last amount paid out or a later recovery start).

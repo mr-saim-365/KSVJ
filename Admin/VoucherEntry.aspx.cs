@@ -263,6 +263,10 @@ public partial class Admin_VoucherEntry : System.Web.UI.Page
             lnkPdf.HRef = "VoucherPrint.ashx?id=" + HttpUtility.UrlEncode(SavedId) + "&pdf=1";
         }
 
+        // cheques of a payment from a bank account (Admin/ChequePrint.aspx; it says what is missing, for example "post it first")
+        lnkCheque.Visible = saved && type == "PV" && ddlBank.SelectedValue.StartsWith("1307");
+        lnkCheque.HRef = "ChequePrint.aspx?id=" + HttpUtility.UrlEncode(SavedId);
+
         txtDate.ReadOnly = ro;
         txtRef.ReadOnly = ro;
         txtNarration.ReadOnly = ro;

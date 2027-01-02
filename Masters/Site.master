@@ -321,6 +321,9 @@
                         <li id="liVouchersList" runat="server">
                             <asp:HyperLink ID="hrVouchersList" runat="server" NavigateUrl="~/Admin/VouchersList.aspx" Text="Vouchers List" /></li>
 
+                        <li id="liChequeLayout" runat="server">
+                            <asp:HyperLink ID="hrChequeLayout" runat="server" NavigateUrl="~/Admin/ChequeLayout.aspx" Text="Cheque Layout" /></li>
+
                         <li id="liVoucherDoublePost" runat="server">
                             <asp:HyperLink ID="hrVoucherDoublePost" runat="server" NavigateUrl="~/Admin/VoucherDoublePostCheck.aspx" Text="Double Posted Vouchers" /></li>
 

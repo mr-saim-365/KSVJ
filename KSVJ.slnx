@@ -2,7 +2,7 @@
   <Configurations>
     <BuildType Name="Debug" />
   </Configurations>
-  <Project Path="." Type="Website" DisplayName="KSVJ" Id="332cde68-067d-ca09-cf76-98b7d5a81a2e">
+  <Project Path="." Type="Website" DisplayName="KSVJ" Id="bd178dec-333b-df1d-b935-6e98df609cb4">
     <Properties Name="WebsiteProperties">
       <Property Name="Debug.AspNetCompiler.Debug" Value="&quot;True&quot;" />
       <Property Name="Debug.AspNetCompiler.FixedNames" Value="&quot;false&quot;" />
